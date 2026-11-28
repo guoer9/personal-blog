@@ -3,40 +3,12 @@ import { createVisualState } from '../../runtime/VisualState'
 import type { LiquidSceneController } from '../../liquidScene'
 import { HomeScene } from './HomeScene'
 
-const mocks = vi.hoisted(() => ({ createLiquidScene: vi.fn(), createPortraitEffect: vi.fn(), createModelEffect: vi.fn() }))
+const mocks = vi.hoisted(() => ({ createLiquidScene: vi.fn(), createPortraitEffect: vi.fn() }))
 vi.mock('@/graphics/liquidScene', () => ({ createLiquidScene: mocks.createLiquidScene }))
 vi.mock('./PortraitEffect', () => ({ createPortraitEffect: mocks.createPortraitEffect }))
-vi.mock('./ModelEffect', () => ({ createModelEffect: mocks.createModelEffect }))
 
 describe('HomeScene quality adaptation', () => {
-  beforeEach(() => { mocks.createLiquidScene.mockReset(); mocks.createPortraitEffect.mockReset(); mocks.createModelEffect.mockReset() })
-
-  it('creates, updates, resizes, renders, and disposes the companion model', () => {
-    const rendered: string[] = []
-    const liquid = { setInput: vi.fn(), setQualityTier: vi.fn(), resize: vi.fn(), dispose: vi.fn(), render: () => rendered.push('liquid') }
-    const model = { update: vi.fn(), resize: vi.fn(), render: () => rendered.push('model'), dispose: vi.fn() }
-    const portrait = { update: vi.fn(), resize: vi.fn(), render: () => rendered.push('portrait'), dispose: vi.fn() }
-    const audio = { bass: 0.3, mid: 0.2, treble: 0.1, energy: 0.4, active: true }
-    const scene = new HomeScene(audio)
-    const context = { renderer: {} as never } as never
-    const visual = createVisualState({ viewportWidth: 1200, viewportHeight: 800 })
-    mocks.createLiquidScene.mockReturnValue(liquid)
-    mocks.createModelEffect.mockReturnValue(model)
-    mocks.createPortraitEffect.mockReturnValue(portrait)
-
-    scene.mount(context)
-    scene.resize(1200, 800, 2)
-    scene.update(visual, { paused: false, interaction: null, sceneProgress: 0.6 })
-    scene.render({ visualState: visual } as never)
-
-    expect(mocks.createModelEffect).toHaveBeenCalledWith(context)
-    expect(model.update).toHaveBeenLastCalledWith(visual, 0.6, audio)
-    expect(model.resize).toHaveBeenCalledWith(1200, 800, 2)
-    expect(rendered).toEqual(['liquid', 'portrait', 'model'])
-
-    scene.dispose()
-    expect(model.dispose).toHaveBeenCalledOnce()
-  })
+  beforeEach(() => { mocks.createLiquidScene.mockReset(); mocks.createPortraitEffect.mockReset() })
 
   it('can run the performance stage without loading the demonstration portrait', () => {
     const liquid = { setInput: vi.fn(), setQualityTier: vi.fn(), dispose: vi.fn(), render: vi.fn() }
