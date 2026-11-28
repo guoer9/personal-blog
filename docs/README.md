@@ -9,6 +9,7 @@
 3. [上线准备清单](release-readiness.md)：上线前必须补证据或完成的门禁。
 4. [本地开发与内容维护](../scripts/local/README.md)：独立本地环境、作品、文件库和 Notion 操作。
 5. [生产部署](../deploy/README.md)：服务器初始化、更新、备份和反向代理。
+6. [项目维护 Skill](../.agents/skills/personal-blog-maintenance/SKILL.md)，用于持续开发、测试选择、索引更新与回滚决策。
 
 ## 当前产品边界
 
