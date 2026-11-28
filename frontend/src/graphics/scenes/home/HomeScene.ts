@@ -2,12 +2,14 @@ import { createLiquidScene, type LiquidSceneController } from '@/graphics/liquid
 import type { HomePageState } from '../pageStates'
 import type { PageSceneModule, SceneContext, SceneRenderContext, VisualState } from '../../runtime/types'
 import { createPortraitEffect, type PortraitEffectController } from './PortraitEffect'
+import { createModelEffect, type ModelEffectController } from './ModelEffect'
 import type { AudioFeatures } from '@/audio/performanceAudio'
 
 export class HomeScene implements PageSceneModule<HomePageState> {
   readonly id = 'home' as const
   private controller: LiquidSceneController | null = null
   private portrait: PortraitEffectController | null = null
+  private model: ModelEffectController | null = null
   private pageState: HomePageState = { paused: false, interaction: null }
   private lastInteractionSequence = 0
   constructor(private readonly audio?: AudioFeatures, private readonly portraits = true) {}
@@ -22,12 +24,14 @@ export class HomeScene implements PageSceneModule<HomePageState> {
       scroll: 0,
     })
     if (this.portraits) this.portrait = createPortraitEffect(context)
+    this.model = createModelEffect(context)
   }
   enter(): void {}
   leave(): void {}
   update(visualState: Readonly<VisualState>, pageState: Readonly<HomePageState>): void {
     this.pageState = { ...(pageState || { paused: false, interaction: null }) }
     this.portrait?.update(visualState, this.pageState.portraitMode ?? 'front', !this.pageState.paused && Boolean(this.pageState.portraitPointerActive), this.pageState.portraitExitProgress ?? 0)
+    this.model?.update(visualState, this.pageState.sceneProgress ?? visualState.documentProgress, this.audio)
     this.controller?.setQualityTier(visualState.qualityTier)
     this.controller?.setInput({
       pointerX: visualState.pointerX,
@@ -52,15 +56,23 @@ export class HomeScene implements PageSceneModule<HomePageState> {
   resize(width: number, height: number, dpr: number): void {
     this.controller?.resize(width, height, dpr)
     this.portrait?.resize(width, height, dpr)
+    this.model?.resize(width, height, dpr)
   }
   render(context: SceneRenderContext): void {
     if (this.pageState.paused || context.visualState.reducedMotion) return
     this.controller?.render(context.visualState.timeMs)
     this.portrait?.render()
+    this.model?.render()
   }
   shouldAnimate(): boolean { return !this.pageState.paused }
   dispose(): void {
     try { this.portrait?.dispose() }
-    finally { this.portrait = null; this.controller?.dispose(); this.controller = null }
+    finally {
+      this.portrait = null
+      this.model?.dispose()
+      this.model = null
+      this.controller?.dispose()
+      this.controller = null
+    }
   }
 }

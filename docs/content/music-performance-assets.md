@@ -37,6 +37,7 @@ GUOER-assets/
 
 - 已发布歌曲/视频：继续通过原有后台作品管理上传、选取媒体和发布；公开页面读取 works API。
 - 演出视觉配置：`frontend/src/data/stage.ts` 集中设置主打曲、本人肖像和作品封面覆盖。
+- 首页伴生模型：`frontend/src/data/stageModels.ts`。当前由 Three.js 几何体组成原创共鸣装置，不请求外部模型。正式 GLB 到位后再接入加载器，建议压缩后不超过 2 MB，并记录公开使用授权、模型原点、尺寸、材质和纹理规格。
 - 原创临时美术：`frontend/public/stage/`。可直接以正式封面路径替换配置；移除某首覆盖后会回到后台的作品封面。
 - 签名：`frontend/public/signatures/chen-guo.svg` 与已有线条数据。无需重新描摹。
 
