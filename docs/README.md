@@ -16,6 +16,8 @@
 | 功能 | 主要入口 | 代码位置 |
 | --- | --- | --- |
 | 公共博客、搜索、标签、评论 | `/writing`、`/search`、`/post/:slug`、`/documents/:slug` | `frontend/src/views/blog/`、`backend/app/api/v1/` |
+| 文章订阅与站点地图 | `/feed.xml`、`/sitemap.xml` | `backend/app/api/v1/public_feeds.py` |
+| 本地 Markdown 草稿 | [草稿导入命令](../tools/content_inbox/README.md) | `tools/content_inbox/` |
 | 作品发布与播放 | `/works`、`/works/:slug`、`/admin/works` | `frontend/src/views/blog/`、`frontend/src/views/admin/WorkEdit.vue`、`backend/app/services/works.py` |
 | 私有文件库 | `/admin/library` | `frontend/src/views/admin/Library.vue`、`backend/app/services/library.py` |
 | 登录用户临时传输 | `/transfer` | `frontend/src/views/blog/Transfer.vue`、`backend/app/api/v1/transfers.py`、`backend/app/services/transfers.py` |

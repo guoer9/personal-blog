@@ -8,6 +8,8 @@
 | --- | --- | --- |
 | 公开文章、归档、搜索、标签与评论 | `frontend/src/views/blog/`、`frontend/src/api/`、`frontend/src/router/`、`backend/app/api/v1/posts.py`、`documents.py`、`backend/app/crud/article.py`、`post.py`、`backend/app/services/article_search.py` | `backend/tests/test_public_articles.py`、`test_documents_api.py`、`test_posts.py`、`test_search.py`、`test_comment_targets.py`；前端对应页面、API、路由及组件的 `*.test.ts` |
 | Notion 工作区与公开文档 | `frontend/src/views/admin/NotionSync.vue`、`frontend/src/views/blog/Documents.vue`、`frontend/src/components/notion/`、`backend/app/services/notion_sync.py`、`notion_content.py`、`backend/app/api/v1/documents.py` | `backend/tests/test_notion_sync.py`、`test_notion_library.py`、`test_public_articles.py`；前端 `Notion*`、`Documents.test.ts`、`DocumentDetail.test.ts` |
+| 公开订阅与站点地图 | `backend/app/api/v1/public_feeds.py`、`backend/app/crud/article.py`、`deploy/frontend-nginx.conf` | `backend/tests/test_public_articles.py`、`test_notion_sync.py` |
+| 本地 Markdown 草稿导入 | `tools/content_inbox/cli.py`、`tools/content_inbox/schema.py` | `backend/tests/test_content_inbox.py` |
 | 作品与媒体发布 | `frontend/src/views/admin/WorkEdit.vue`、`frontend/src/views/blog/Works.vue`、`backend/app/services/works.py`、`work_assets.py` | `backend/tests/test_works.py`、`test_uploads.py`；前端 `WorkEdit.test.ts`、`Works.test.ts` 和播放器测试 |
 | 私有文件库与上传 | `frontend/src/views/admin/Library.vue`、`backend/app/services/library.py`、`library_storage.py`、`backend/app/api/v1/library.py` | `backend/tests/test_library.py`、`test_uploads.py`；前端 `Library.test.ts` 和文件库 API 测试 |
 | 登录用户临时传输 | `frontend/src/views/blog/Transfer.vue`、`backend/app/api/v1/transfers.py`、`backend/app/services/transfers.py` | `backend/tests/test_transfers.py`；前端 `Transfer.test.ts`、`frontend/src/api/transfers.test.ts` |

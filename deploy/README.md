@@ -92,6 +92,8 @@ BUILD_PROXY_URL=http://127.0.0.1:7890
 
 ## 域名反向代理
 
+RSS、sitemap 和文章 canonical 默认使用 `https://guoer9.me`。如使用其他公开域名，在 `deploy/.env.production` 设置 `PUBLIC_SITE_ORIGIN` 为对应 HTTPS origin，并重建前端镜像、重建 API 容器。部署后检查根路径 `/feed.xml` 和 `/sitemap.xml` 返回 XML。
+
 域名解析确认指向 `39.96.212.169` 后，将宿主机 Nginx 配置到 Docker 前端：
 
 ```bash

@@ -15,11 +15,11 @@ from typing import Any, Literal
 from urllib.parse import quote, urlparse
 
 import httpx
-from slugify import slugify
 from sqlalchemy import select, update
 from sqlalchemy.orm import selectinload
 
 from app.core.notion_config import NotionSettings
+from app.crud.article_slug import allocate_article_slug, lock_article_slugs
 from app.models.notion import NotionPage
 from app.models.comment import Comment
 from app.models.notion_library import NotionDocument, NotionLibrarySyncState, NotionSource
@@ -743,6 +743,7 @@ class NotionLibraryService:
         preserve_manual_unpublish: bool,
     ) -> dict[str, Any]:
         async with self._sync_lock():
+            await lock_article_slugs(db)
             current_source = await db.scalar(
                 select(NotionSource).where(NotionSource.database_id == source_data.database_id)
             )
@@ -796,7 +797,6 @@ class NotionLibraryService:
                 db.add(source)
                 await db.flush()
 
-                reserved_slugs: set[str] = set()
                 for page in pages:
                     document = existing_docs.get(page.notion_page_id)
                     mapping = legacy_by_id.get(page.notion_page_id)
@@ -808,8 +808,9 @@ class NotionLibraryService:
                             source_id=source.id,
                             data_source_id=page.data_source_id,
                             notion_page_id=page.notion_page_id,
-                            slug=await self._unique_slug(
-                                db, page.title, legacy_slug, reserved_slugs=reserved_slugs
+                            slug=await allocate_article_slug(
+                                db, page.title, fallback="document", preferred=legacy_slug,
+                                owner_post_id=mapping.post_id if mapping is not None else None,
                             ),
                             legacy_post_slug=legacy_slug,
                             title=page.title,
@@ -1025,28 +1026,6 @@ class NotionLibraryService:
         except ValueError:
             return None
         return result if result.tzinfo else result.replace(tzinfo=timezone.utc)
-
-    @staticmethod
-    async def _unique_slug(
-        db: Any,
-        title: str,
-        preferred: str | None = None,
-        *,
-        reserved_slugs: set[str] | None = None,
-    ) -> str:
-        # autoflush=False means pending documents are invisible to SELECTs.
-        reserved = reserved_slugs if reserved_slugs is not None else set()
-        base = slugify(preferred or title, allow_unicode=True) or "document"
-        candidate = base[:200]
-        suffix = 1
-        while candidate in reserved or await db.scalar(
-            select(NotionDocument.id).where(NotionDocument.slug == candidate)
-        ) is not None:
-            suffix_text = f"-{suffix}"
-            candidate = f"{base[:200 - len(suffix_text)]}{suffix_text}"
-            suffix += 1
-        reserved.add(candidate)
-        return candidate
 
     @staticmethod
     def _empty_counters() -> dict[str, int]:

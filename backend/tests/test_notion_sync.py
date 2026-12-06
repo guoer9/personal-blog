@@ -906,3 +906,64 @@ async def test_notion_sync_postgresql_timestamp_compatibility(notion_postgres_da
         await db.refresh(post)
         assert post.title == "Renamed PostgreSQL timestamp note"
         assert post.updated_at.tzinfo is None
+
+
+@pytest.mark.parametrize(("first_writer", "second_writer"), [
+    ("post", "library"), ("post", "legacy"), ("library", "legacy"),
+])
+async def test_article_slug_lock_serializes_publication_across_sources(
+    notion_postgres_database, tmp_path, first_writer, second_writer,
+):
+    from sqlalchemy import text
+    from app.crud.article import get_public_feed_articles
+    from app.crud.post import create_post
+    from app.schemas.post import PostCreate
+    from app.services.notion_library import NotionLibraryService, PageResult, SourceSnapshot
+    from app.services.notion_sync import NotionSyncService
+
+    factory, author_id = notion_postgres_database
+    title = "Shared slug"
+    remote = NotionScenario()
+    remote.add_page(title=title)
+    legacy = NotionSyncService(notion_config(), remote.transport(), str(tmp_path / "legacy.lock"))
+    library = NotionLibraryService(lock_path=str(tmp_path / "library.lock"))
+    source = SourceSnapshot("test", str(uuid4()), "Test", "https://www.notion.so/test", ())
+    page = PageResult(str(uuid4()), None, title, "Imported", (), "published", None, None)
+
+    async def write(db, writer):
+        if writer == "post":
+            await create_post(db, PostCreate(title=title, content="Manual", is_published=True), author_id)
+        elif writer == "legacy":
+            await legacy.sync(db, author_id)
+        else:
+            await library._apply_results(
+                db, source, [page], author_id, reconcile=False, preserve_manual_unpublish=True,
+            )
+
+    async with factory() as first_db, factory() as second_db:
+        await write(first_db, first_writer)
+        second_pid = await second_db.scalar(text("SELECT pg_backend_pid()"))
+        task = asyncio.create_task(write(second_db, second_writer))
+        try:
+            async with asyncio.timeout(3):
+                while not await first_db.scalar(text(
+                    "SELECT EXISTS (SELECT 1 FROM pg_locks "
+                    "WHERE pid = :pid AND locktype = 'advisory' AND NOT granted)"
+                ), {"pid": second_pid}):
+                    if task.done():
+                        task.result()
+                        pytest.fail("Second writer did not wait for the slug lock")
+                    await asyncio.sleep(0.01)
+            await first_db.commit()
+            await asyncio.wait_for(task, timeout=3)
+            await second_db.commit()
+        finally:
+            if not task.done():
+                task.cancel()
+                await asyncio.gather(task, return_exceptions=True)
+
+    async with factory() as db:
+        rows = await get_public_feed_articles(db)
+        assert [row["slug"] for row in rows] == ["shared-slug-1", "shared-slug"]
+        await db.execute(text("SET LOCAL TIME ZONE 'America/Los_Angeles'"))
+        assert await get_public_feed_articles(db) == rows

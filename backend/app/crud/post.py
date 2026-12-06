@@ -1,10 +1,9 @@
 from typing import Optional, List, Tuple
-from slugify import slugify
 from sqlalchemy import select, func
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.post import Post, Tag
-from app.models.notion_library import NotionDocument
+from app.crud.article_slug import allocate_article_slug, lock_article_slugs
 from app.schemas.post import PostCreate, PostUpdate
 from app.services.article_search import literal_pattern, search_expressions, search_tokens
 
@@ -80,28 +79,8 @@ async def get_posts(
 
 
 async def generate_unique_slug(db: AsyncSession, title: str, post_id: Optional[int] = None) -> str:
-    """生成唯一的 slug"""
-    base_slug = slugify(title, allow_unicode=True)
-    if not base_slug:
-        base_slug = "post"
-    
-    slug = base_slug
-    counter = 1
-    
-    while True:
-        query = select(Post.id).where(Post.slug == slug)
-        if post_id:
-            query = query.where(Post.id != post_id)
-        result = await db.execute(query)
-        legacy_id = await db.scalar(select(NotionDocument.id).where(
-            (NotionDocument.legacy_post_slug == slug) | (NotionDocument.slug == slug)
-        ))
-        if result.scalar_one_or_none() is None and legacy_id is None:
-            break
-        slug = f"{base_slug}-{counter}"
-        counter += 1
-    
-    return slug
+    await lock_article_slugs(db)
+    return await allocate_article_slug(db, title, owner_post_id=post_id)
 
 
 async def create_post(

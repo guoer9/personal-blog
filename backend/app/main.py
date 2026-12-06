@@ -8,7 +8,7 @@ import os
 
 from app.core.config import settings
 from app.api.v1 import auth, posts, comments, files, tags, library, works, transfers, notion, documents, articles
-from app.api.v1 import notion_connections
+from app.api.v1 import notion_connections, public_feeds
 from app.services.transfers import TransferAccessLogFilter, TransferService
 
 
@@ -72,6 +72,7 @@ app.include_router(notion.router, prefix=settings.API_V1_PREFIX, tags=["Notion�
 app.include_router(notion_connections.router, prefix=settings.API_V1_PREFIX, tags=["Notion连接管理"])
 app.include_router(documents.router, prefix=settings.API_V1_PREFIX, tags=["公开资料库"])
 app.include_router(articles.router, prefix=settings.API_V1_PREFIX, tags=["统一文章管理"])
+app.include_router(public_feeds.router, tags=["公开订阅与站点地图"])
 
 
 @app.get("/")

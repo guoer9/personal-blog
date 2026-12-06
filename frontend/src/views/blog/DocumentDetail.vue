@@ -6,6 +6,9 @@ import { getDocument, type PublicDocument } from '@/api/documents'
 import { formatDate } from '@/utils/format'
 import NotionBlocks from '@/components/notion/NotionBlocks.vue'
 import ArticleDiscussion from '@/components/blog/ArticleDiscussion.vue'
+import ArticleContentsNav from '@/components/blog/ArticleContentsNav.vue'
+import { prefersReducedMotion } from '@/graphics/motion'
+import { setArticleHead, setPageHead, siteTitle } from '@/utils/seo'
 import { visualRuntimeKey, type VisualRuntimeBridge } from '@/graphics/runtime/visualRuntimeHandle'
 import type { LibraryPageState } from '@/graphics/scenes/pageStates'
 
@@ -18,15 +21,53 @@ const failed = ref(false)
 const commentCount = ref(0)
 const readingProgress = ref(0)
 const documentContent = ref<HTMLElement | null>(null)
+const headings = ref<{ id: string; text: string; level: number }[]>([])
+let previousFragmentPath: string | undefined
 const markdown = new MarkdownIt({ html: false, breaks: true, linkify: false })
 const rendered = computed(() => markdown.render(entry.value?.content || ''))
 const cover = computed(() => entry.value?.cover_url && /^\/api\/v1\/documents\/media\/[a-f0-9-]{36}\/[a-f0-9]{64}\.(png|jpg|gif|webp)$/.test(entry.value.cover_url) ? entry.value.cover_url : undefined)
 let controller: AbortController | null = null
 let unregisterLibraryAnchor: (() => void) | null = null
 
-async function focusDiscussion() {
-  await nextTick()
-  documentContent.value?.parentElement?.querySelector<HTMLElement>('#discussion')?.focus({ preventScroll: true })
+function collectHeadings(content: HTMLElement) {
+  const ids = new Set<string>()
+  return Array.from(content.querySelectorAll<HTMLHeadingElement>('h2, h3')).flatMap(heading => {
+    const text = heading.textContent.trim()
+    if (!text) return []
+    const base = 'heading-' + (text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}\p{M}]+/gu, '-').replace(/^-|-$/g, '') || 'section')
+    let id = base
+    for (let suffix = 2; ids.has(id); suffix++) id = `${base}-${suffix}`
+    ids.add(id)
+    heading.id = id
+    heading.tabIndex = -1
+    return [{ id, text, level: Number(heading.tagName.slice(1)) }]
+  })
+}
+
+function positionFragment(hash: string) {
+  const content = documentContent.value
+  if (!content || !hash || hash === '#main-content') return
+  const target = document.getElementById(hash.slice(1))
+  if (!target || (hash === '#discussion' ? target.parentElement !== content.parentElement : !content.contains(target))) return
+  let child = target
+  for (let parent = target.parentElement; parent && parent !== content; parent = parent.parentElement) {
+    if (parent instanceof HTMLDetailsElement && child.tagName !== 'SUMMARY') parent.open = true
+    child = parent
+  }
+  target.focus({ preventScroll: true })
+  target.scrollIntoView({ behavior: prefersReducedMotion() ? 'instant' : 'smooth', block: 'start' })
+}
+
+function navigateFragment(event: MouseEvent) {
+  const link = (event.target as Element).closest('a[href^="#"]')
+  if (!link) return
+  event.stopPropagation()
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  const { hash } = router.resolve(route.fullPath.split('#')[0] + link.getAttribute('href'))
+  if (hash === '#main-content') return
+  event.preventDefault()
+  if (hash === route.hash) positionFragment(hash)
+  else void router.push({ path: route.path, query: route.query, hash })
 }
 
 function publishLibraryState() {
@@ -58,18 +99,43 @@ watch([entry, runtime, documentContent], async ([loadedEntry, activeRuntime, con
   activeRuntime.measureAnchors?.()
 }, { flush: 'post' })
 
+watch(documentContent, (content) => {
+  headings.value = content ? collectHeadings(content) : []
+}, { flush: 'post' })
+
+watch([documentContent, () => route.path, () => route.hash], async ([content, path, hash], _, onCleanup) => {
+  if (!content) {
+    previousFragmentPath = undefined
+    return
+  }
+  if (entry.value?.slug !== route.params.slug) return
+  const fragmentPath = path + hash
+  if (previousFragmentPath === fragmentPath) return
+  let cancelled = false
+  onCleanup(() => { cancelled = true })
+  await nextTick()
+  if (cancelled) return
+  previousFragmentPath = fragmentPath
+  positionFragment(hash)
+}, { flush: 'post' })
+
 onMounted(() => {
   window.addEventListener('scroll', updateReadingProgress, { passive: true })
   window.addEventListener('resize', updateReadingProgress)
 })
 
 async function load() {
-  const slug = String(route.params.slug)
+  const slug = route.params.slug
+  if (typeof slug !== 'string') {
+    controller?.abort()
+    return
+  }
   // Canonical replacement reuses the loaded body and its single view increment.
   if (entry.value?.slug === slug) return
   controller?.abort()
   const current = new AbortController(); controller = current
   entry.value = null; loading.value = true; failed.value = false
+  setPageHead(`资料 · ${siteTitle}`)
   try {
     const response = await getDocument(slug, current.signal)
     if (current.signal.aborted) return
@@ -84,17 +150,15 @@ async function load() {
       })
     }
     if (current.signal.aborted) return
-    document.title = `${response.data.title} · GUOER`
-    if (route.hash === '#discussion') await focusDiscussion()
+    setArticleHead(response.data)
   } catch (cause) {
     if (!current.signal.aborted) {
       failed.value = (cause as { response?: { status?: number } })?.response?.status !== 404
-      document.title = `${failed.value ? '资料暂不可用' : '资料未找到'} · GUOER`
+      setPageHead(`${failed.value ? '资料暂不可用' : '资料未找到'} · GUOER`)
     }
   } finally { if (!current.signal.aborted) loading.value = false }
 }
 watch(() => route.params.slug, load, { immediate: true })
-watch(() => route.hash, (hash) => { if (hash === '#discussion' && entry.value) void focusDiscussion() })
 onBeforeUnmount(() => {
   controller?.abort()
   unregisterLibraryAnchor?.()
@@ -104,7 +168,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <article v-if="entry" class="document-detail page-stage page-shell" @load.capture="runtime?.measureAnchors?.()">
+  <article v-if="entry" class="document-detail page-stage page-shell" @click="navigateFragment" @load.capture="runtime?.measureAnchors?.()">
     <header class="simple-page-header">
       <router-link to="/writing" class="back-link">← 返回档案 / ARCHIVE</router-link>
       <p class="section-kicker">Archive / 创作与记录</p>
@@ -115,7 +179,7 @@ onBeforeUnmount(() => {
         <span>作者 {{ entry.author?.username || entry.author_label || 'Notion 导入' }}</span>
         <time :datetime="entry.updated_at">更新于 {{ formatDate(entry.updated_at) }}</time>
         <span>{{ entry.view_count || 0 }} 次阅读</span>
-        <a href="#discussion" @click="focusDiscussion">{{ commentCount }} 条评论</a>
+        <a href="#discussion">{{ commentCount }} 条评论</a>
         <a v-if="entry.external_url" :href="entry.external_url" target="_blank" rel="noopener noreferrer">Notion 原文 ↗</a>
       </div>
       <nav v-if="entry.categories.length" class="document-categories" aria-label="文章标签">
@@ -123,6 +187,7 @@ onBeforeUnmount(() => {
       </nav>
       <p v-else class="document-no-tags">暂无标签</p>
     </header>
+    <ArticleContentsNav v-if="headings.length >= 3" :headings="headings" :progress="readingProgress" />
     <div v-if="entry.blocks" ref="documentContent" class="document-content"><NotionBlocks :blocks="entry.blocks" /></div>
     <div v-else ref="documentContent" class="document-content document-markdown" v-html="rendered" />
     <ArticleDiscussion v-if="entry.id" :key="`${entry.kind}:${entry.id}`" :kind="entry.kind" :article-id="entry.id" :initial-count="commentCount" @count-change="commentCount = $event" />

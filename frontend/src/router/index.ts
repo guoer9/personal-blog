@@ -1,13 +1,16 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { installElementPlusForRoute } from '@/ui/element-plus'
+import { prefersReducedMotion } from '@/graphics/motion'
+import { setPageHead, siteTitle } from '@/utils/seo'
 
 const router = createRouter({
   history: createWebHistory(),
   scrollBehavior(to, _from, savedPosition) {
+    if (to.name === 'DocumentDetail' && to.hash && to.hash !== '#main-content') return false
     if (savedPosition) return savedPosition
     if (to.hash) {
-      return { el: to.hash, behavior: 'smooth', top: 92 }
+      return { el: to.hash, behavior: prefersReducedMotion() ? 'instant' : 'smooth', top: 92 }
     }
     return { top: 0 }
   },
@@ -170,7 +173,6 @@ const router = createRouter({
   ],
 })
 
-const siteTitle = 'GUOER / 陈果 · Music in Motion'
 const pageTitles: Record<string, string> = {
   Home: siteTitle,
   Archive: `档案 · ${siteTitle}`,
@@ -189,8 +191,11 @@ const pageTitles: Record<string, string> = {
   AdminNotion: `Notion 连接与资料库 · ${siteTitle}`,
 }
 
-router.afterEach((to) => {
-  document.title = pageTitles[String(to.name)] || siteTitle
+router.afterEach((to, from, failure) => {
+  if (failure) return
+  if (to.name !== 'DocumentDetail' || from.name !== to.name || to.params.slug !== from.params.slug) {
+    setPageHead(pageTitles[String(to.name)] || siteTitle)
+  }
   const isAdminRoute = to.path.startsWith('/admin')
   document.documentElement.classList.toggle('admin-theme', isAdminRoute)
   document.documentElement.classList.toggle('dark', isAdminRoute)

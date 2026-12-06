@@ -469,6 +469,7 @@ async def test_import_keeps_legacy_article_comments_author_tags_and_views(notion
         assert document.view_count == 17
         assert document.categories == ["部署", "旧标签"]
         assert document.legacy_post_slug == post.slug
+        assert document.slug == post.slug
         await service.sync(db, document.source_id, admin_id)
         assert document.view_count == 17
         assert document.categories == ["部署", "旧标签"]
