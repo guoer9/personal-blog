@@ -48,6 +48,40 @@ def public_post_conditions():
     return (Post.is_published.is_(True), ~migrated)
 
 
+async def get_public_feed_articles(
+    db: AsyncSession, *, limit: int | None = None,
+) -> list[dict]:
+    """Read the lightweight public projection used by sitemap and RSS."""
+    post_updated = func.coalesce(Post.updated_at, Post.created_at)
+    if db.get_bind().dialect.name == "postgresql":
+        post_updated = func.timezone("UTC", post_updated)
+    # A pre-existing Post (even a draft) takes priority over an unrelated
+    # Notion document in get_article_by_slug. Export only resolvable canonicals.
+    mapped_post = select(NotionPage.post_id).where(
+        NotionPage.notion_page_id == NotionDocument.notion_page_id,
+    ).correlate(NotionDocument).scalar_subquery()
+    shadowed = select(Post.id).where(
+        Post.slug == NotionDocument.slug, Post.id.is_distinct_from(mapped_post),
+    ).exists()
+    index = union_all(
+        select(
+            literal("post").label("kind"),
+            Post.title.label("title"), Post.summary.label("summary"),
+            Post.slug.label("slug"), post_updated.label("updated_at"),
+        ).where(*public_post_conditions()),
+        select(
+            literal("notion"), NotionDocument.title, NotionDocument.summary,
+            NotionDocument.slug, NotionDocument.updated_at,
+        ).where(*public_document_conditions(), ~shadowed),
+    ).subquery()
+    query = select(index).order_by(
+        index.c.updated_at.desc().nulls_last(), index.c.slug.asc(),
+    )
+    if limit is not None:
+        query = query.limit(limit)
+    return [dict(row) for row in (await db.execute(query)).mappings().all()]
+
+
 def category_slug(name: str, tag_slugs: dict[str, str]) -> str:
     if name in tag_slugs:
         return tag_slugs[name]

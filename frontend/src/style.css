@@ -21,6 +21,9 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 html.lenis { scroll-behavior: auto; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
 [id] { scroll-margin-top: 92px; }
 body {
   min-width: 320px;

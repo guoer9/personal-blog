@@ -23,6 +23,10 @@ export default defineConfig({
         target: process.env.BLOG_API_PROXY || 'http://127.0.0.1:8001',
         changeOrigin: true,
       },
+      '^/(sitemap|feed)\\.xml$': {
+        target: process.env.BLOG_API_PROXY || 'http://127.0.0.1:8001',
+        changeOrigin: true,
+      },
     },
   },
 })

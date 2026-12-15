@@ -156,7 +156,7 @@ onMounted(() => {
     smoothWheel: true,
     syncTouch: false,
     autoRaf: false,
-    respectReducedMotion: false,
+    respectReducedMotion: true,
     anchors: true,
     stopInertiaOnNavigate: true,
     prevent: (element) => Boolean(element.closest('.mobile-navigation, .header-search, [data-lenis-prevent]')),
@@ -182,7 +182,7 @@ onMounted(() => {
     canvas.value.style.display = 'none'
   }
 })
-watch(() => [route.name, route.fullPath], updateRoute)
+watch(() => route.fullPath.split('#')[0], updateRoute)
 watch(navigationOpen, (open) => { if (open) scrollDriver?.stop(); else scrollDriver?.start() })
 onBeforeUnmount(() => {
   window.removeEventListener('pointerdown', onPointerDown)

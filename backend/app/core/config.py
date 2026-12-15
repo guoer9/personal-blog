@@ -1,7 +1,8 @@
 import json
 from pathlib import Path
 from typing import List
-from pydantic import Field, model_validator
+from urllib.parse import urlsplit
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from functools import lru_cache
 
@@ -59,12 +60,24 @@ class Settings(BaseSettings):
     # 项目信息
     PROJECT_NAME: str = "Personal Blog API"
     API_V1_PREFIX: str = "/api/v1"
+    PUBLIC_SITE_ORIGIN: str = "http://localhost:5173"
     
     model_config = SettingsConfigDict(
         env_file=".env",
         case_sensitive=True,
         extra="ignore",
     )
+
+    @field_validator("PUBLIC_SITE_ORIGIN")
+    @classmethod
+    def validate_public_site_origin(cls, value: str) -> str:
+        url = urlsplit(value)
+        if (
+            url.scheme not in {"http", "https"} or not url.hostname or url.username is not None
+            or url.path not in {"", "/"} or "?" in value or "#" in value
+        ):
+            raise ValueError("PUBLIC_SITE_ORIGIN must be a site origin")
+        return url.geturl().rstrip("/")
 
     @model_validator(mode="after")
     def validate_storage_paths(self) -> "Settings":

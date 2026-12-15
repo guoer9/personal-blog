@@ -14,11 +14,11 @@ from typing import Any
 from urllib.parse import quote, urlparse
 
 import httpx
-from slugify import slugify
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from app.core.notion_config import NotionSettings, notion_settings
+from app.crud.article_slug import allocate_article_slug, lock_article_slugs
 from app.models.notion import NotionPage, NotionSyncState
 from app.models.post import Post
 from app.models.user import User
@@ -542,11 +542,12 @@ class NotionSyncService:
                 counters["queried"] = len(snapshot_by_id) + missing_count
                 now = datetime.now(timezone.utc)
                 post_now = now.replace(tzinfo=None)
+                await lock_article_slugs(db)
                 async with db.begin_nested():
                     for page_id, snapshot in snapshot_by_id.items():
                         mapping = existing.get(page_id)
                         if mapping is None:
-                            slug = await self._unique_slug(db, snapshot.title)
+                            slug = await allocate_article_slug(db, snapshot.title)
                             post = Post(
                                 title=snapshot.title,
                                 slug=slug,
@@ -742,17 +743,5 @@ class NotionSyncService:
         for field, value in values.items():
             setattr(state, field, value)
         await db.flush()
-
-    @staticmethod
-    async def _unique_slug(db: Any, title: str) -> str:
-        base = slugify(title, allow_unicode=True) or "post"
-        candidate = base[:200]
-        suffix = 1
-        while await db.scalar(select(Post.id).where(Post.slug == candidate)) is not None:
-            suffix_text = f"-{suffix}"
-            candidate = f"{base[:200 - len(suffix_text)]}{suffix_text}"
-            suffix += 1
-        return candidate
-
 
 notion_sync_service = NotionSyncService()

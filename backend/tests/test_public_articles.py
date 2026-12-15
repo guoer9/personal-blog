@@ -1,12 +1,15 @@
 """The archive and library must expose the same Notion article identities."""
 
 from datetime import datetime, timezone
+from urllib.parse import quote
+from xml.etree import ElementTree as ET
 
 import pytest
 import pytest_asyncio
 from sqlalchemy import select
 
 from app.models import Comment, NotionDocument, NotionPage, NotionSource, Post, Tag, User
+from app.core.config import settings
 
 
 @pytest_asyncio.fixture
@@ -44,6 +47,60 @@ async def articles(db_session, admin_token):
         return article
 
     return add
+
+
+async def test_feed_and_sitemap_use_public_canonical_urls(client, db_session, articles, monkeypatch):
+    origin = "https://blog.example.org"
+    monkeypatch.setattr(settings, "PUBLIC_SITE_ORIGIN", origin)
+    legacy = await articles("post", slug="legacy")
+    document = await articles(
+        slug="中文", legacy_post_slug="legacy", title="A & B", summary="<b>纯\x01文本</b>",
+        updated_at=datetime(2026, 11, 3, tzinfo=timezone.utc),
+    )
+    db_session.add(NotionPage(notion_page_id=document.notion_page_id, post_id=legacy.id, source_title=legacy.title))
+    await db_session.commit()
+    await articles(status="isolated")
+    await articles(status="archived")
+    await articles(manual_unpublished=True)
+    await articles("post", is_published=False)
+    for index in range(21):
+        await articles("post", slug=f"note-{index:02}", updated_at=datetime(2026, 11, 2))
+
+    sitemap = await client.get("/sitemap.xml")
+    rss = await client.get("/feed.xml")
+    assert sitemap.headers["content-type"] == "application/xml"
+    assert rss.headers["content-type"] == "application/rss+xml"
+    urls = ET.fromstring(sitemap.content).findall("{*}url")
+    items = ET.fromstring(rss.content).findall("channel/item")
+    document_url = f"{origin}/documents/{quote(document.slug)}"
+    assert len(urls) == 22
+    assert {url.findtext("{*}loc") for url in urls} == {
+        document_url, *(f"{origin}/documents/note-{i:02}" for i in range(21)),
+    }
+    assert [item.findtext("link") for item in items] == [
+        document_url, *(f"{origin}/documents/note-{i:02}" for i in range(19)),
+    ]
+    assert urls[0].findtext("{*}lastmod") == "2026-11-03T00:00:00Z"
+    assert items[0].findtext("title") == "A & B"
+    assert items[0].findtext("description") == "&lt;b&gt;纯文本&lt;/b&gt;"
+    assert items[0].findtext("category") == "notion"
+    assert items[0].findtext("pubDate") == "Tue, 03 Nov 2026 00:00:00 GMT"
+
+    document.manual_unpublished = True
+    await db_session.commit()
+    for path in ("/feed.xml", "/sitemap.xml"):
+        assert document_url not in (await client.get(path)).text
+    assert (await client.get(f"/api/v1/documents/{document.slug}")).status_code == 404
+
+
+async def test_feed_omits_historic_canonical_shadowed_by_post(client, articles):
+    await articles("post", slug="collision")
+    await articles(slug="collision")
+    await articles("post", slug="hidden", is_published=False)
+    await articles(slug="hidden")
+    items = ET.fromstring((await client.get("/feed.xml")).content).findall("channel/item")
+    assert [item.findtext("category") for item in items] == ["post"]
+    assert items[0].findtext("link").endswith("/documents/collision")
 
 
 async def test_public_archive_includes_library_articles_without_exposing_hidden_content(
