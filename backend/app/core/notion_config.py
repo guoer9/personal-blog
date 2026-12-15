@@ -10,8 +10,6 @@ class NotionSettings(BaseSettings):
 
     NOTION_TOKEN: Optional[SecretStr] = None
     NOTION_ALLOWED_DATABASE_TITLE: str = "日记和文档"
-    # Kept for compatibility with the first local prototype. The public
-    # library now binds its source from an admin-pasted link instead.
     NOTION_DATA_SOURCE_ID: Optional[UUID] = None
     NOTION_SYNC_ENABLED: bool = False
     NOTION_SYNC_INTERVAL_SECONDS: int = Field(default=300, ge=60)

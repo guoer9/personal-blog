@@ -24,7 +24,6 @@ async function handleLogout() {
 
 <template>
   <el-container class="admin-layout">
-    <!-- 侧边栏 -->
     <el-aside width="220px" class="sidebar">
       <nav aria-label="后台导航">
       <div class="sidebar-header">
@@ -78,7 +77,6 @@ async function handleLogout() {
       </nav>
     </el-aside>
     
-    <!-- 主内容区 -->
     <el-container>
       <el-header class="admin-header">
         <div class="header-left">

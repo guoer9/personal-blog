@@ -59,8 +59,6 @@ class NotionCredentialStore:
         except NotionCredentialError:
             raise
         except (OSError, UnicodeError, json.JSONDecodeError):
-            # Do not include the parser message or file contents: either may
-            # contain credentials pasted into a malformed file.
             raise NotionCredentialError("Notion connection file could not be read") from None
 
         if not isinstance(payload, dict) or set(payload) != {"version", "connections"}:
@@ -97,7 +95,6 @@ class NotionCredentialStore:
         return records
 
     def add(self, label: str, token: str) -> ConnectionSummary:
-        # Validate before touching the filesystem, and never include input in errors.
         if not isinstance(label, str) or not isinstance(token, str):
             raise NotionCredentialError("Notion connection input is invalid")
         label, token = label.strip(), token.strip()
@@ -132,7 +129,7 @@ class NotionCredentialStore:
 
                 if self.path.is_symlink():
                     raise NotionCredentialError("Notion connection file is invalid")
-                records = self._read()  # Validate the entire current file before replacing it.
+                records = self._read()
                 if any(record.token.get_secret_value() == token for record in records):
                     raise NotionCredentialDuplicateError("Notion connection is already configured")
                 connection_id = str(uuid4())

@@ -215,7 +215,6 @@ export function createPerformanceAudio(): PerformanceAudio {
       const play = (() => { try { return audio.play() } catch (error) { return Promise.reject(error) } })()
       await Promise.all([resume, play])
       if (disposed || request !== generation) {
-        // A stale completion may not pause a newer request on the same element.
         if (!wanted) audio.pause()
         return
       }

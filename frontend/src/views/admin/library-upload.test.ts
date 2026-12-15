@@ -164,7 +164,6 @@ describe('private library upload lifecycle', () => {
     const bytes = new Uint8Array(1024 * 1024)
     const first = await fingerprintFile(new File([bytes], 'large.bin', { lastModified: 123456 }))
     expect(await fingerprintFile(new File([bytes], 'large.bin', { lastModified: 123457 }))).not.toBe(first)
-    // This position is outside the first, middle and last 64 KiB samples.
     bytes[200000] = 1
     expect(await fingerprintFile(new File([bytes], 'large.bin', { lastModified: 123456 }))).toBe(first)
   })

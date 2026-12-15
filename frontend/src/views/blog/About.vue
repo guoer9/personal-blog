@@ -27,7 +27,7 @@ async function loadFilms() {
   try {
     const response = await getWorks({ category: 'film' }, filmController.signal)
     if (!filmController.signal.aborted) films.value = response.data.items.filter(work => work.category === 'film').slice(0, 2)
-  } catch { /* Identity and category destinations remain available without film data. */ }
+  } catch { }
 }
 const activeSection = ref('approach')
 const runtime = inject<Ref<VisualRuntimeBridge | null>>(visualRuntimeKey, ref(null))

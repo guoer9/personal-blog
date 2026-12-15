@@ -1,6 +1,5 @@
 """Authenticated API for temporary, code-protected file transfers."""
 
-import os
 from datetime import timedelta
 from typing import Annotated
 from typing import Literal

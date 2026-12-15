@@ -273,8 +273,6 @@ export class VisualRuntime {
     if (this.frameId) this.cancelFrame(this.frameId)
     this.frameId = 0
     this.lastTime = 0
-    // Graphics may stop independently of public scrolling (fallback, route
-    // handoff, hidden canvas). Hidden documents and disposal still stop both.
     if (this.options.beforeFrame) this.scheduleIfNeeded()
   }
   private renderFrame(time: number): void {

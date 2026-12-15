@@ -18,7 +18,6 @@ export function createPageScroll() {
     invalidate() { dirty = true },
     publish(frame: PageScrollFrame) {
       current = frame
-      // A listener may invalidate again; retain that request for the next frame.
       dirty = false
       for (const listener of listeners) listener(current)
     },

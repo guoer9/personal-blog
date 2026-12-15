@@ -197,7 +197,6 @@ class LibraryService:
                 if upload.state == "completed":
                     return EntryResponse.model_validate(await self.entry(upload.completed_entry_id))
                 await self.valid_parent(upload.parent_id)
-            # Large sequential I/O happens off the event loop, with only this session locked.
             temporary = await anyio.to_thread.run_sync(self.storage.assemble, upload)
             try:
                 async with self.transaction():
@@ -213,7 +212,6 @@ class LibraryService:
                     result = EntryResponse.model_validate(entry)
             finally:
                 temporary.unlink(missing_ok=True)
-            # DB commit precedes part cleanup. Retrying a committed complete is always safe.
             await self.clean_session(upload_id)
             return result
 
@@ -221,7 +219,6 @@ class LibraryService:
         try:
             await anyio.to_thread.run_sync(self.storage.remove_session_files, upload_id)
         except (OSError, HTTPException):
-            # Cleanup CLI retries residue. Do not turn a committed completion into an error.
             logger.warning("Private library session cleanup deferred: %s", upload_id)
 
     async def cancel_upload(self, upload_id):

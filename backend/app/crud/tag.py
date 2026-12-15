@@ -12,12 +12,6 @@ async def get_tag_by_id(db: AsyncSession, tag_id: int) -> Optional[Tag]:
     return result.scalar_one_or_none()
 
 
-async def get_tag_by_slug(db: AsyncSession, slug: str) -> Optional[Tag]:
-    """通过 slug 获取标签"""
-    result = await db.execute(select(Tag).where(Tag.slug == slug))
-    return result.scalar_one_or_none()
-
-
 async def get_tag_by_name(db: AsyncSession, name: str) -> Optional[Tag]:
     """通过名称获取标签"""
     result = await db.execute(select(Tag).where(Tag.name == name))

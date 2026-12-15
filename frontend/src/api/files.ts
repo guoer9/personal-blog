@@ -32,7 +32,6 @@ export interface FilePaginatedResponse {
   total_pages: number
 }
 
-// 上传文件
 export function uploadFile(file: File) {
   const formData = new FormData()
   formData.append('file', file)
@@ -43,12 +42,10 @@ export function uploadFile(file: File) {
   })
 }
 
-// 获取文件列表
 export function getFiles(params?: { page?: number; page_size?: number }) {
   return request.get<FilePaginatedResponse>('/files/list', { params })
 }
 
-// 删除文件
 export function deleteFile(id: number) {
   return request.delete(`/files/${id}`)
 }

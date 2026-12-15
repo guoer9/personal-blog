@@ -116,7 +116,6 @@ describe('portrait effect lifecycle', () => {
       effect.render()
     }
     expect(resize).not.toHaveBeenCalled()
-    // Only the per-frame pressure reset remains; no seven-target history reset.
     expect(calls.filter(({ material }) => material?.name === 'portrait-fluid-clear')).toHaveLength(6)
     expect(calls[calls.length - 1]!.material!.uniforms.uBounds!.value.toArray()).toEqual([0, 0, 1440, 1000])
     expect(calls[calls.length - 1]!.material!.uniforms.uManualBass!.value).toBe(0)

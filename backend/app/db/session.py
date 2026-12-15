@@ -2,14 +2,12 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sess
 from sqlalchemy.orm import declarative_base
 from app.core.config import settings
 
-# 创建异步引擎
 engine = create_async_engine(
     settings.DATABASE_URL,
     echo=settings.ENVIRONMENT == "development",
     future=True,
 )
 
-# 创建异步会话工厂
 AsyncSessionLocal = async_sessionmaker(
     engine,
     class_=AsyncSession,
@@ -18,7 +16,6 @@ AsyncSessionLocal = async_sessionmaker(
     autoflush=False,
 )
 
-# 声明基类
 Base = declarative_base()
 
 

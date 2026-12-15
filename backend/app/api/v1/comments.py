@@ -9,7 +9,7 @@ from app.crud.comment import (
     get_comments_by_post, get_article_comments, comment_response, create_comment, get_comment_by_id, delete_comment
 )
 from app.crud.post import get_post_by_id
-from app.api.deps import get_current_user_required, get_current_admin
+from app.api.deps import get_current_user_required
 from app.models.user import User
 from app.models.notion_library import NotionDocument
 
@@ -52,7 +52,6 @@ async def create_new_comment(
     current_user: User = Depends(get_current_user_required)
 ):
     """发表评论（需登录）"""
-    # 检查文章是否存在
     if comment_in.post_id is not None:
         article = await get_post_by_id(db, comment_in.post_id)
     else:
@@ -67,7 +66,6 @@ async def create_new_comment(
             detail="文章不存在"
         )
     
-    # 如果是回复，检查父评论是否存在
     if comment_in.parent_id:
         parent = await get_comment_by_id(db, comment_in.parent_id)
         if not parent:
@@ -75,7 +73,6 @@ async def create_new_comment(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="父评论不存在"
             )
-        # 确保父评论属于同一篇文章
         if (parent.post_id, parent.notion_document_id) != (comment_in.post_id, comment_in.notion_document_id):
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
@@ -100,7 +97,6 @@ async def delete_existing_comment(
             detail="评论不存在"
         )
     
-    # 只有评论作者或管理员可以删除
     if comment.user_id != current_user.id and not current_user.is_admin:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,

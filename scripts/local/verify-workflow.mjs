@@ -75,7 +75,6 @@ try {
     const result = await new AxeBuilder({ page }).analyze()
     report.axe.push({ viewport, path: '/works', violations: result.violations.map(({ id, impact, nodes }) => ({ id, impact, count: nodes.length })) })
     await page.keyboard.press('Tab')
-    // A fresh document keeps skip navigation as the first keyboard stop.
     const firstFocus = await page.evaluate(() => document.activeElement?.textContent?.trim())
     assert.equal(firstFocus, '跳到正文')
     report.public.push({ viewport, cards: 8, music: 2, film: 2, noPreload: true, audioDuration: play.duration, videoPlayed: true, overflow, firstFocus })
@@ -196,7 +195,7 @@ try {
   page.on('request', request => { if (request.method() === 'PUT' && /\/parts\/0$/.test(request.url())) partZeroCount++ })
   await page.route('**/api/v1/library/uploads/*/parts/1', async route => {
     if (hold) await new Promise(resolve => { releasePart = resolve })
-    try { await route.continue() } catch { /* The paused request has been cancelled. */ }
+    try { await route.continue() } catch { }
   })
   const partOne = page.waitForRequest(request => request.method() === 'PUT' && /\/parts\/1$/.test(request.url()))
   await page.getByLabel('选择文件上传', { exact: true }).setInputFiles(file)
@@ -208,7 +207,6 @@ try {
   await page.getByLabel('重新选择原文件并续传', { exact: true }).setInputFiles(file)
   await page.getByRole('status').filter({ hasText: '上传完成' }).waitFor({ timeout: 60000 })
   assert.equal(partZeroCount, 1, 'completed first part must not be uploaded again')
-  // Resume keeps the original folder although a reload starts the file browser at root.
   await page.getByRole('button', { name: folder, exact: true }).click()
   const downloadPromise = page.waitForEvent('download')
   await page.getByRole('button', { name: '下载 ' + fileName, exact: true }).click()

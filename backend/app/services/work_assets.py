@@ -4,7 +4,6 @@ import math
 import os
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 import shutil
 import subprocess
 from uuid import uuid4
@@ -22,7 +21,6 @@ from app.services.works import asset_path
 
 @asynccontextmanager
 async def publication_write(db):
-    # All local workers share this lock; keep it through the database commit.
     async with PrivateStorage().lock('work-assets'):
         if db.in_transaction():
             await db.rollback()

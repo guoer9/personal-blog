@@ -1,4 +1,4 @@
-export const flowVertexShader = /* glsl */ `
+export const flowVertexShader = `
 #define MAX_RIPPLES 6
 #define PRESS_DEPTH_MAX 0.28
   uniform float uTime;
@@ -75,7 +75,7 @@ export const flowVertexShader = /* glsl */ `
   }
 `
 
-export const flowFragmentShader = /* glsl */ `
+export const flowFragmentShader = `
   uniform float uTime;
   uniform float uScroll;
   uniform float uEnergy;
@@ -120,7 +120,7 @@ export const flowFragmentShader = /* glsl */ `
   }
 `
 
-export const particleVertexShader = /* glsl */ `
+export const particleVertexShader = `
   attribute float aSeed;
   attribute float aSize;
   uniform float uTime;
@@ -152,7 +152,7 @@ export const particleVertexShader = /* glsl */ `
   }
 `
 
-export const particleFragmentShader = /* glsl */ `
+export const particleFragmentShader = `
   varying float vTrailAlpha;
 
   void main() {
@@ -160,30 +160,5 @@ export const particleFragmentShader = /* glsl */ `
     if (distanceToCenter > 0.5) discard;
     float glow = smoothstep(0.5, 0.05, distanceToCenter);
     gl_FragColor = vec4(0.78, 1.0, 0.18, glow * vTrailAlpha * 0.48);
-  }
-`
-
-export const pointerWakeVertexShader = /* glsl */ `
-  attribute float aBornAt;
-  uniform float uTime;
-  uniform float uPixelRatio;
-  varying float vWakeAge;
-  void main() {
-    vWakeAge = (uTime - aBornAt) / 0.85;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-    gl_PointSize = (24.0 + clamp(vWakeAge, 0.0, 1.0) * 34.0) * uPixelRatio;
-  }
-`
-
-export const pointerWakeFragmentShader = /* glsl */ `
-  varying float vWakeAge;
-  void main() {
-    if (vWakeAge < 0.0 || vWakeAge > 1.0) discard;
-    float radius = length(gl_PointCoord - vec2(0.5)) * 2.0;
-    float front = 0.28 + vWakeAge * 0.58;
-    float ring = 1.0 - smoothstep(0.025, 0.09, abs(radius - front));
-    float inner = 1.0 - smoothstep(0.02, 0.07, abs(radius - front * 0.58));
-    float fade = (1.0 - vWakeAge) * smoothstep(0.0, 0.08, vWakeAge);
-    gl_FragColor = vec4(0.1, 0.36, 0.95, (ring + inner * 0.4) * fade * 0.4);
   }
 `

@@ -3,7 +3,6 @@ import { useUserStore } from '@/stores/user'
 import router from '@/router'
 import { showError } from '@/ui/feedback'
 
-// 创建 axios 实例
 const request: AxiosInstance = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api/v1',
   timeout: 30000,
@@ -12,7 +11,6 @@ const request: AxiosInstance = axios.create({
   },
 })
 
-// 请求拦截器
 request.interceptors.request.use(
   (config) => {
     const userStore = useUserStore()
@@ -26,7 +24,6 @@ request.interceptors.request.use(
   }
 )
 
-// 响应拦截器
 request.interceptors.response.use(
   (response: AxiosResponse) => {
     return response
@@ -40,12 +37,10 @@ request.interceptors.response.use(
       
       switch (status) {
         case 401:
-          // Token 过期，尝试刷新
           const userStore = useUserStore()
           if (userStore.refreshToken) {
             try {
               await userStore.refreshAccessToken()
-              // 重试原请求
               return request(error.config)
             } catch {
               userStore.logout()
@@ -70,7 +65,6 @@ request.interceptors.response.use(
             try {
               await showError(messages[status] || data.detail || '服务器错误')
             } catch {
-              // A failed UI chunk must not replace the original request error.
             }
           }
       }
@@ -78,7 +72,6 @@ request.interceptors.response.use(
       try {
         await showError('网络错误，请检查网络连接')
       } catch {
-        // Preserve the network error even when notification loading fails.
       }
     }
     

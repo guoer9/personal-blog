@@ -24,10 +24,8 @@ class Comment(Base):
     
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc).replace(tzinfo=None))
     
-    # 关系
     post = relationship("Post", back_populates="comments", lazy="selectin")
     notion_document = relationship("NotionDocument", back_populates="comments")
     user = relationship("User", back_populates="comments", lazy="selectin")
     
-    # 嵌套回复
     parent = relationship("Comment", remote_side=[id], backref=backref("replies", cascade="all, delete-orphan"), lazy="selectin")

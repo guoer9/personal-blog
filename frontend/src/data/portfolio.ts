@@ -4,26 +4,16 @@ export interface Profile {
   name: string
   monogram: string
   role: string
-  headline: string
   intro: string
   location: string
   availability: string
   principles: Array<{ title: string; body: string }>
 }
 
-export interface Resource {
-  index: string
-  title: string
-  description: string
-  kind: string
-  href: string
-}
-
 export const profile: Profile = {
   name: stageIdentity.alias,
   monogram: 'G/',
   role: stageIdentity.role,
-  headline: 'Sound\nin motion.',
   intro: '我是陈果，GUOER。做音乐，也用影像记录生活。这里放着我的声音、画面，以及创作过程中留下的笔记。',
   location: 'Shanghai, CN',
   availability: 'Music & moving images',
@@ -42,37 +32,6 @@ export const profile: Profile = {
     },
   ],
 }
-
-export const resources: Resource[] = [
-  {
-    index: 'A',
-    title: 'Archive',
-    description: '文章、资料和创作过程中留下的笔记。',
-    kind: 'INDEX',
-    href: '/writing',
-  },
-  {
-    index: 'B',
-    title: 'About this space',
-    description: '陈果 / GUOER，音乐、影像与创作。',
-    kind: 'NOTE',
-    href: '/about',
-  },
-  {
-    index: 'C',
-    title: 'Search the notes',
-    description: '用一个关键词，找到散落在不同时间里的相关内容。',
-    kind: 'QUERY',
-    href: '/search',
-  },
-  {
-    index: 'D',
-    title: 'Temporary transfer',
-    description: '上传文件并分享一个限时取件码。',
-    kind: 'SHARE',
-    href: '/transfer',
-  },
-]
 
 export interface NavigationItem {
   label: string

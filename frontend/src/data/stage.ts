@@ -4,7 +4,6 @@ import type { InjectionKey, ShallowRef } from 'vue'
 /** The visible detail owns stage identity, independently of playback selection. */
 export const displayedStageWorkKey: InjectionKey<ShallowRef<Work | null>> = Symbol('displayed-stage-work')
 
-/** Replace personal media here; published tracks still come exclusively from the API. */
 export const stageIdentity = { name: '陈果', alias: 'GUOER', role: '音乐人 / MUSIC & EXPERIMENTS' }
 export const stageAssets = {
   artistPortrait: null as string | null,

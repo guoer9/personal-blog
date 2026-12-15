@@ -8,24 +8,20 @@ from functools import lru_cache
 
 
 class Settings(BaseSettings):
-    # 数据库
     DATABASE_URL: str = "postgresql+asyncpg://bloguser:local-dev-password@localhost:5433/blogdb"
     
-    # JWT
     SECRET_KEY: str = "dev-secret-key-change-in-production"
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
     REGISTRATION_PHRASE: str = ""
     
-    # CORS
     CORS_ORIGINS: str = '["http://localhost:5173","http://localhost:3000"]'
     
     @property
     def cors_origins_list(self) -> List[str]:
         return json.loads(self.CORS_ORIGINS)
     
-    # 文件上传
     UPLOAD_DIR: str = "uploads"
     PUBLIC_MEDIA_DIR: str = "public-media"
     WORK_ASSET_QUOTA_BYTES: int = Field(default=10 * 1024**3, gt=0)
@@ -33,7 +29,6 @@ class Settings(BaseSettings):
     LIBRARY_MAX_FILE_BYTES: int = Field(default=8 * 1024**3, gt=0)
     LIBRARY_QUOTA_BYTES: int = Field(default=50 * 1024**3, gt=0)
     LIBRARY_SESSION_TTL_SECONDS: int = Field(default=86400, gt=0)
-    # Temporary visitor transfers use an isolated, local POSIX volume.
     TRANSFER_STORAGE_DIR: str = "visitor-transfers"
     TRANSFER_MAX_FILE_BYTES: int = Field(default=10 * 1024**3, gt=0)
     TRANSFER_CHUNK_BYTES: int = Field(default=8 * 1024**2, gt=0)
@@ -46,18 +41,16 @@ class Settings(BaseSettings):
     TRANSFER_MAX_UPLOADS: int = Field(default=4096, gt=0)
     TRANSFER_SOURCE_TTL_SECONDS: int = Field(default=86400, gt=0)
     TRANSFER_DOWNLOAD_TICKET_SECONDS: int = Field(default=120, gt=0)
-    MAX_UPLOAD_SIZE: int = 10485760  # 10MB
+    MAX_UPLOAD_SIZE: int = 10485760
     ALLOWED_EXTENSIONS: List[str] = [
-        ".jpg", ".jpeg", ".png", ".gif", ".webp",  # 图片
-        ".pdf", ".doc", ".docx", ".xls", ".xlsx",  # 文档
-        ".zip", ".rar", ".7z",  # 压缩包
-        ".mp4", ".mp3", ".wav",  # 媒体
+        ".jpg", ".jpeg", ".png", ".gif", ".webp",
+        ".pdf", ".doc", ".docx", ".xls", ".xlsx",
+        ".zip", ".rar", ".7z",
+        ".mp4", ".mp3", ".wav",
     ]
     
-    # 环境
     ENVIRONMENT: str = "development"
     
-    # 项目信息
     PROJECT_NAME: str = "Personal Blog API"
     API_V1_PREFIX: str = "/api/v1"
     PUBLIC_SITE_ORIGIN: str = "http://localhost:5173"

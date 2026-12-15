@@ -66,7 +66,6 @@ class PrivateStorage:
 
     @asynccontextmanager
     async def lock(self, key: str):
-        # key is always a UUID or the internal literal 'metadata'.
         path = self.directory("locks") / f"{key}.lock"
         try:
             fd = os.open(path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
@@ -168,13 +167,11 @@ class PrivateStorage:
         fsync_directory(target.parent)
 
     def remove_orphan_object(self, entry_id: UUID):
-        # Caller holds metadata lock and has verified no library entry references this UUID.
         target = self.object_path(entry_id)
         target.unlink(missing_ok=True)
         fsync_directory(target.parent)
 
     def remove_session_files(self, session_id: UUID):
-        # Only UUID session directories and generated files; never follow symlinks.
         directory = self.session_directory(session_id)
         for path in directory.iterdir():
             if path.is_dir() and not path.is_symlink():

@@ -1,4 +1,4 @@
-from typing import Optional, List
+from typing import Optional
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -73,7 +73,6 @@ async def create_comment(
     await db.flush()
     await db.refresh(comment)
     
-    # 加载用户关系
     result = await db.execute(
         select(Comment)
         .options(selectinload(Comment.user))

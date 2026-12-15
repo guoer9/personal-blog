@@ -4,12 +4,10 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from app.schemas.user import UserBrief
 
 
-# 评论基础模式
 class CommentBase(BaseModel):
     content: str = Field(..., min_length=1, max_length=2000)
 
 
-# 评论创建
 class CommentCreate(CommentBase):
     post_id: int | None = Field(None, gt=0)
     notion_document_id: int | None = Field(None, gt=0)
@@ -22,7 +20,6 @@ class CommentCreate(CommentBase):
         return self
 
 
-# 评论响应
 class CommentResponse(CommentBase):
     model_config = ConfigDict(from_attributes=True)
 
@@ -34,5 +31,4 @@ class CommentResponse(CommentBase):
     created_at: datetime
     replies: List["CommentResponse"] = []
     
-# 解决循环引用
 CommentResponse.model_rebuild()

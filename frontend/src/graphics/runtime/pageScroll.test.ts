@@ -97,7 +97,6 @@ describe('ScrollReveal layout invalidation integration', () => {
     harness.flushFrame()
     expect(harness.opacity()).toBe(0)
 
-    // Home's ResizeObserver invalidates the bus when an upstream skeleton shrinks.
     harness.moveTo(790)
     harness.bus.invalidate()
     harness.flushFrame()

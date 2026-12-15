@@ -9,7 +9,7 @@ function cloneState<T>(state: T): T {
   for (const [key, value] of Object.entries(state as Record<string, unknown>)) result[key] = cloneState(value)
   return result as T
 }
-export function createPageSceneBridge<TPageState>(initialState: TPageState): PageSceneBridge<TPageState> {
+export function usePageSceneState<TPageState>(initialState: TPageState): PageSceneBridge<TPageState> {
   const state = shallowRef(cloneState(initialState))
   const anchors = new DomAnchorRegistry()
   return {
@@ -20,4 +20,3 @@ export function createPageSceneBridge<TPageState>(initialState: TPageState): Pag
     clear() { state.value = cloneState(initialState); anchors.clear() },
   }
 }
-export function usePageSceneState<TPageState>(initialState: TPageState): PageSceneBridge<TPageState> { return createPageSceneBridge(initialState) }

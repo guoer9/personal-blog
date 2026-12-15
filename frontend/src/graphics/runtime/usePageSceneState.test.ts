@@ -1,11 +1,11 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest'
-import { createPageSceneBridge } from './usePageSceneState'
+import { usePageSceneState } from './usePageSceneState'
 
 describe('PageSceneBridge', () => {
   it('isolates page state and exposes no scene instance', () => {
-    const first = createPageSceneBridge({ category: 'code', itemCount: 1 })
-    const second = createPageSceneBridge({ category: 'film', itemCount: 2 })
+    const first = usePageSceneState({ category: 'code', itemCount: 1 })
+    const second = usePageSceneState({ category: 'film', itemCount: 2 })
 
     first.setState({ category: 'music', itemCount: 3 })
     const snapshot = first.getState()
@@ -18,7 +18,7 @@ describe('PageSceneBridge', () => {
   })
 
   it('registers anchors through the bridge and clears state and anchors', () => {
-    const bridge = createPageSceneBridge({ paused: false })
+    const bridge = usePageSceneState({ paused: false })
     const element = document.createElement('section')
     const unregister = bridge.registerAnchor('hero', element)
 

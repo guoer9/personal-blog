@@ -1,6 +1,5 @@
 @import 'element-plus/theme-chalk/dark/css-vars.css';
 
-/* The root scope also themes dialogs, dropdowns and notifications teleported to body. */
 html.dark.admin-theme {
   --admin-bg: var(--paper);
   --admin-surface: #151715;

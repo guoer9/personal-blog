@@ -1,8 +1,5 @@
 import type { InjectionKey, Ref } from 'vue'
 import type { PageSceneBridge } from './types'
-import type { VisualRuntime } from './VisualRuntime'
-
-export type VisualRuntimeHandle = VisualRuntime
 export interface VisualRuntimeBridge {
   setPageState(pageId: string, state: unknown): void
   setCanvasVisible?(canvasVisible: boolean): void

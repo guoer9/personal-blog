@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { homeScrollSequence, heroScrollProgress, portraitBackdropOpacity, portraitFraming, portraitPointer, portraitRenderBounds, portraitResolution, portraitScrollEase } from './portraitMath'
+import { homeScrollSequence, portraitBackdropOpacity, portraitFraming, portraitPointer, portraitRenderBounds, portraitResolution, portraitScrollEase } from './portraitMath'
 
 const bounds = { left: 100, top: 200, width: 400, height: 600 }
 
@@ -81,21 +81,6 @@ describe('portrait backdrop exit', () => {
     expect(portraitBackdropOpacity({ ...bounds, top: -599 })).toBeLessThan(0.001)
     expect(portraitBackdropOpacity({ ...bounds, top: -600 })).toBe(0)
     expect(portraitBackdropOpacity({ ...bounds, height: 0 })).toBe(0)
-  })
-})
-
-describe('full-screen hero scroll progress', () => {
-  it('keeps the portrait full size at the start and eases it out across the pinned track', () => {
-    expect(heroScrollProgress(0, 0, 1500, 1000)).toBe(0)
-    expect(heroScrollProgress(250, 0, 1500, 1000)).toBe(0.5)
-    expect(heroScrollProgress(500, 0, 1500, 1000)).toBe(1)
-    expect(heroScrollProgress(900, 0, 1500, 1000)).toBe(1)
-  })
-
-  it('clamps invalid and short track measurements', () => {
-    expect(heroScrollProgress(-20, 0, 1600, 1000)).toBe(0)
-    expect(heroScrollProgress(200, 0, 800, 1000)).toBe(1)
-    expect(heroScrollProgress(Number.NaN, 0, 1600, 1000)).toBe(0)
   })
 })
 

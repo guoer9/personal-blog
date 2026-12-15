@@ -6,7 +6,7 @@ import math
 
 from app.db.session import get_db
 from app.schemas.post import (
-    PostCreate, PostUpdate, PostListResponse, 
+    PostCreate, PostUpdate,
     PostDetailResponse, PostPaginatedResponse
 )
 from app.crud.post import (
@@ -120,7 +120,6 @@ async def get_post(
     if article is None or not article.is_published:
         raise HTTPException(status_code=404, detail="文章不存在")
     
-    # 增加浏览次数
     await increment_view_count(db, article)
     await db.commit()
     

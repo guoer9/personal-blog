@@ -146,12 +146,7 @@ async def sync_source(
         await db.rollback()
         raise HTTPException(409, str(error)) from None
     except NotionLibraryError as error:
-        # sync() may have persisted a sanitized error state before raising.
-        try:
-            await db.commit()
-        except Exception:
-            await db.rollback()
-            raise HTTPException(500, "Notion sync result could not be saved") from None
+        await _commit_or_safe_500(db)
         raise _library_http_exception(error) from None
 
 
@@ -188,9 +183,6 @@ async def status(db: AsyncSession = Depends(get_db)) -> dict:
     return await notion_library_service.get_status(db)
 
 
-# Compatibility endpoints for the first single-source prototype. They remain
-# explicit manual actions, while the application lifespan no longer starts
-# the legacy scheduler. New UI code should use /connections and /sources.
 @router.get("/legacy/status", response_model=NotionSyncStatus, deprecated=True)
 async def legacy_status(db: AsyncSession = Depends(get_db)) -> dict:
     return await notion_sync_service.get_status(db)

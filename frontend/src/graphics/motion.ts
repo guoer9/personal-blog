@@ -42,18 +42,6 @@ export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
 }
 
-export function pointerToNdc(
-  clientX: number,
-  clientY: number,
-  rect: Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>,
-): { x: number; y: number } {
-  if (rect.width <= 0 || rect.height <= 0) return { x: 0, y: 0 }
-  return {
-    x: clamp(((clientX - rect.left) / rect.width) * 2 - 1, -1, 1),
-    y: clamp(-((clientY - rect.top) / rect.height) * 2 + 1, -1, 1),
-  }
-}
-
 export function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
@@ -61,18 +49,10 @@ export function prefersReducedMotion(): boolean {
 export type MotionStage = 'idea' | 'writing' | 'projects' | 'signal'
 
 const MOTION_STAGE_BOUNDARIES = [0.18, 0.48, 0.78] as const
-const STAGE_TRANSITION_WIDTH = 0.055
 
 export interface SpringState {
   value: number
   velocity: number
-}
-
-export interface ProjectCardMotion {
-  rotateX: number
-  rotateY: number
-  lightX: number
-  lightY: number
 }
 
 export function resolveMotionStage(progress: number): MotionStage {
@@ -88,33 +68,6 @@ function smoothstep(value: number): number {
   return normalized * normalized * (3 - 2 * normalized)
 }
 
-export function stageFocus(progress: number, stageIndex: number): number {
-  if (!Number.isInteger(stageIndex) || stageIndex < 0 || stageIndex > 3) return 0
-  const normalized = Number.isFinite(progress) ? clamp(progress, 0, 1) : 0
-  const entry = stageIndex === 0 ? 0 : MOTION_STAGE_BOUNDARIES[stageIndex - 1]
-  const exit = stageIndex === 3 ? 1 : MOTION_STAGE_BOUNDARIES[stageIndex]
-
-  if (stageIndex > 0) {
-    const transitionStart = entry - STAGE_TRANSITION_WIDTH
-    const transitionEnd = entry + STAGE_TRANSITION_WIDTH
-    if (normalized < transitionEnd) {
-      if (normalized <= transitionStart) return 0
-      return smoothstep((normalized - transitionStart) / (transitionEnd - transitionStart))
-    }
-  }
-
-  if (stageIndex < 3) {
-    const transitionStart = exit - STAGE_TRANSITION_WIDTH
-    const transitionEnd = exit + STAGE_TRANSITION_WIDTH
-    if (normalized > transitionStart) {
-      if (normalized >= transitionEnd) return 0
-      return 1 - smoothstep((normalized - transitionStart) / (transitionEnd - transitionStart))
-    }
-  }
-
-  return 1
-}
-
 export function springStep(state: SpringState, target: number, deltaSeconds: number): SpringState {
   if (!Number.isFinite(target) || !Number.isFinite(deltaSeconds) || deltaSeconds <= 0) return state
   const safeDelta = Math.min(deltaSeconds, 0.05)
@@ -124,28 +77,6 @@ export function springStep(state: SpringState, target: number, deltaSeconds: num
   const velocity = state.velocity + acceleration * safeDelta
   const value = state.value + velocity * safeDelta
   return { value, velocity }
-}
-
-export function projectCardTransform(
-  clientX: number,
-  clientY: number,
-  rect: Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>,
-): ProjectCardMotion {
-  if (rect.width <= 0 || rect.height <= 0) return { rotateX: 0, rotateY: 0, lightX: 50, lightY: 50 }
-  const x = clamp((clientX - rect.left) / rect.width, 0, 1)
-  const y = clamp((clientY - rect.top) / rect.height, 0, 1)
-  return {
-    rotateX: (0.5 - y) * 4.8,
-    rotateY: (x - 0.5) * 4.8,
-    lightX: x * 100,
-    lightY: y * 100,
-  }
-}
-
-export function narrativeProgress(scrollY: number, documentHeight: number, viewportHeight: number): number {
-  const distance = Math.max(0, documentHeight - viewportHeight)
-  if (distance <= 0) return 0
-  return clamp(scrollY / distance, 0, 1)
 }
 
 export interface QualityProfile {

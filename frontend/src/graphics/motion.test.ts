@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clamp, damp, MotionEnergy, pointerToNdc } from './motion'
+import { clamp, damp, MotionEnergy, qualityProfile, resolveMotionStage, sceneMood, sceneMoodAt, springStep } from './motion'
 
 describe('damp', () => {
   it('is effectively independent of frame subdivision', () => {
@@ -79,30 +79,6 @@ describe('clamp', () => {
   })
 })
 
-describe('pointerToNdc', () => {
-  const rect = { left: 100, top: 50, width: 400, height: 200 }
-
-  it('maps the rectangle center to the coordinate origin', () => {
-    expect(pointerToNdc(300, 150, rect)).toEqual({ x: 0, y: 0 })
-  })
-
-  it('maps each edge to the corresponding normalized coordinate', () => {
-    expect(pointerToNdc(100, 250, rect)).toEqual({ x: -1, y: -1 })
-    expect(pointerToNdc(500, 50, rect)).toEqual({ x: 1, y: 1 })
-  })
-
-  it('clamps pointer positions outside the rectangle', () => {
-    expect(pointerToNdc(-200, 900, rect)).toEqual({ x: -1, y: -1 })
-  })
-
-  it('returns the origin for a rectangle without area', () => {
-    expect(pointerToNdc(10, 20, { left: 0, top: 0, width: 0, height: 100 })).toEqual({ x: 0, y: 0 })
-    expect(pointerToNdc(10, 20, { left: 0, top: 0, width: 100, height: 0 })).toEqual({ x: 0, y: 0 })
-  })
-})
-
-import { narrativeProgress, projectCardTransform, qualityProfile, resolveMotionStage, sceneMood, sceneMoodAt, springStep, stageFocus } from './motion'
-
 describe('resolveMotionStage', () => {
   it('keeps a distinct visual state for each part of the homepage story', () => {
     expect(resolveMotionStage(0)).toBe('idea')
@@ -127,20 +103,6 @@ describe('continuous story motion', () => {
       expect(Math.abs(after.rotationSpeed - before.rotationSpeed)).toBeLessThan(0.002)
     }
   })
-
-  it('crossfades adjacent story labels instead of switching their focus abruptly', () => {
-    const boundaries = [0.18, 0.48, 0.78]
-    for (const boundary of boundaries) {
-      const stageIndex = boundaries.indexOf(boundary)
-      const previous = stageFocus(boundary, stageIndex)
-      const next = stageFocus(boundary, stageIndex + 1)
-      const beforePrevious = stageFocus(boundary - 0.001, stageIndex)
-      const afterPrevious = stageFocus(boundary + 0.001, stageIndex)
-
-      expect(previous).toBeCloseTo(next, 3)
-      expect(Math.abs(afterPrevious - beforePrevious)).toBeLessThan(0.05)
-    }
-  })
 })
 
 describe('springStep', () => {
@@ -156,39 +118,6 @@ describe('springStep', () => {
   it('returns a stable identical state for an invalid frame delta', () => {
     const state = { value: 20, velocity: -3 }
     expect(springStep(state, 0, 0)).toEqual(state)
-  })
-})
-
-describe('projectCardTransform', () => {
-  it('subtly tilts around the pointer and returns an illumination position', () => {
-    const result = projectCardTransform(150, 100, { left: 0, top: 0, width: 300, height: 200 })
-
-    expect(result.rotateX).toBeCloseTo(0)
-    expect(result.rotateY).toBeCloseTo(0)
-    expect(result.lightX).toBe(50)
-    expect(result.lightY).toBe(50)
-  })
-
-  it('clamps content near the edges so cards remain readable', () => {
-    const result = projectCardTransform(900, -900, { left: 0, top: 0, width: 300, height: 200 })
-
-    expect(Math.abs(result.rotateX)).toBeLessThanOrEqual(2.4)
-    expect(Math.abs(result.rotateY)).toBeLessThanOrEqual(2.4)
-    expect(result.lightX).toBe(100)
-    expect(result.lightY).toBe(0)
-  })
-})
-
-describe('narrativeProgress', () => {
-  it('maps the scrollable homepage distance to a bounded story timeline', () => {
-    expect(narrativeProgress(0, 3000, 1000)).toBe(0)
-    expect(narrativeProgress(1000, 3000, 1000)).toBe(0.5)
-    expect(narrativeProgress(2000, 3000, 1000)).toBe(1)
-  })
-
-  it('returns zero when the page cannot scroll', () => {
-    expect(narrativeProgress(700, 900, 1000)).toBe(0)
-    expect(narrativeProgress(10, 0, 1000)).toBe(0)
   })
 })
 

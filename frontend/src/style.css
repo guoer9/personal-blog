@@ -66,14 +66,6 @@ p:last-child { margin-bottom: 0; }
   text-transform: uppercase;
 }
 .section-kicker::before { content: ''; width: 28px; height: 1px; background: currentColor; }
-.section-heading {
-  margin-bottom: 34px;
-  font-family: var(--display-font);
-  font-size: clamp(3rem, 7vw, 6.7rem);
-  font-weight: 400;
-  letter-spacing: -0.055em;
-  line-height: 0.92;
-}
 .editorial-button {
   display: inline-flex;
   align-items: center;

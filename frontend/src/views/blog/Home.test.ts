@@ -9,16 +9,10 @@ import { createPageScroll, pageScrollKey, type PageScroll } from '@/graphics/run
 import { createHomeSphereInteractionBridge, homeSphereInteractionOptionsKey } from './homeInteraction'
 
 const api = vi.hoisted(() => ({ getPosts: vi.fn(), getTags: vi.fn(), getWorks: vi.fn() }))
-vi.mock('@/api/posts', () => ({ getPosts: api.getPosts, getArticleTags: api.getTags }))
+vi.mock('@/api/posts', () => ({ getPosts: api.getPosts }))
 vi.mock('@/api/tags', () => ({ getTags: api.getTags }))
 vi.mock('@/api/works', () => ({ getWorks: api.getWorks }))
-vi.mock('@/components/immersive/ImmersiveScene.vue', () => ({ default: { template: '<div class="immersive-scene" />' } }))
-vi.mock('@/components/immersive/MagneticLink.vue', () => ({ default: { template: '<a><slot /></a>' } }))
-vi.mock('@/components/immersive/ProjectCardMotion.vue', () => ({ default: { template: '<div><slot /></div>' } }))
 vi.mock('@/components/immersive/ScrollReveal.vue', () => ({ default: { template: '<div><slot /></div>' } }))
-vi.mock('@/components/blog/ArticleRow.vue', () => ({ default: { template: '<div />' } }))
-vi.mock('@/components/blog/StatePanel.vue', () => ({ default: { template: '<div />' } }))
-vi.mock('@/components/works/WorkCard.vue', () => ({ default: { template: '<div />' } }))
 
 describe('Home sphere interaction bridge', () => {
   let wrapper: ReturnType<typeof mount> | undefined

@@ -100,7 +100,6 @@ function onPointerMove(event: PointerEvent) {
       const dx = event.clientX - touchPointer.startX
       const dy = event.clientY - touchPointer.startY
       if (Math.hypot(dx, dy) <= touchDragThreshold) return
-      // Let vertical swipes and native gestures scroll without disturbing the scene pointer.
       if (Math.abs(dy) >= Math.abs(dx)) { touchPointer = null; return }
       touchPointer.dragging = true
     }

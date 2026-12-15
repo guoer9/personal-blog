@@ -118,7 +118,6 @@ export function transferDownloadUrl(value: string): string {
   }
   const prefix = `${apiBase.pathname.replace(/\/$/, '')}/transfers/download/`
   const ticket = url.pathname.startsWith(prefix) ? url.pathname.slice(prefix.length) : ''
-  // The API signs tickets as two URL-safe segments separated by a dot.
   if (!/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(ticket)) {
     throw new Error('下载地址无效，请重新查找取件码。')
   }

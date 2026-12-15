@@ -112,7 +112,6 @@ function updateNarrative(frame?: PageScrollFrame) {
   heroProgress.value = sequence.portrait
   signatureProgress.value = sequence.signature
   connectorProgress.value = sequence.connector
-  // Use stable chapter travel: adding new songs does not retime the opening.
   storyProgress.value = Math.min(1, Math.max(0, scrollY / Math.max(1, height * 6)))
   if (heroTrack.value) for (const [key, value] of Object.entries(heroStyle.value)) heroTrack.value.style.setProperty(key, String(value))
   const programY = program.value?.getBoundingClientRect().top ?? height

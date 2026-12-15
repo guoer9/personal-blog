@@ -9,25 +9,6 @@ export interface NotionSyncCounters {
   failed: number
 }
 
-export interface NotionSyncStatus {
-  ready: boolean
-  enabled: boolean
-  interval_seconds: number
-  last_started_at?: string | null
-  last_finished_at?: string | null
-  last_success_at?: string | null
-  last_error?: string | null
-  counters: NotionSyncCounters
-}
-
-export function getNotionSyncStatus(signal?: AbortSignal) {
-  return request.get<NotionSyncStatus>('/admin/notion/legacy/status', { signal })
-}
-
-export function runNotionSync(signal?: AbortSignal) {
-  return request.post<NotionSyncStatus>('/admin/notion/sync', undefined, { signal })
-}
-
 export interface NotionConnection { id: string; label: string; configured: boolean }
 export interface NotionSource {
   id: number; connection_id: string; connection_label: string | null
@@ -52,8 +33,6 @@ export interface NotionLibraryStatus {
 export interface NotionLink { connection_id: string; url: string }
 const base = '/admin/notion'
 const options = (signal?: AbortSignal) => ({ signal, suppressErrorToast: true })
-// Full source traversal can take several minutes; the server remains authoritative
-// if the browser disconnects. Refresh status before retrying an interrupted import.
 const operationOptions = (signal?: AbortSignal) => ({ ...options(signal), timeout: 600000 })
 export const getNotionConnections = (signal?: AbortSignal) => request.get<NotionConnection[]>(`${base}/connections`, options(signal))
 export const getNotionSources = (signal?: AbortSignal) => request.get<NotionSource[]>(`${base}/sources`, options(signal))

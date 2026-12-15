@@ -1,5 +1,5 @@
 /** Original shaders. All simulation targets are RGBA8, including signed fields. */
-export const portraitFullscreenVertex = /* glsl */ `
+export const portraitFullscreenVertex = `
 varying vec2 vUv;
 void main() {
   vUv = uv;
@@ -9,7 +9,7 @@ void main() {
 
 // 128/255 represents exact rest in an unsigned byte target. Using 0.5 would
 // introduce a persistent positive velocity on each quantized ping-pong pass.
-const signedField = /* glsl */ `
+const signedField = `
 const float NEUTRAL = 128.0 / 255.0;
 const float SIGNED_SCALE = 127.0 / 255.0;
 const float FIELD_RANGE = 8.0;
@@ -27,12 +27,12 @@ float encodeScalar(float value) {
 }
 `
 
-export const fluidClearFragment = /* glsl */ `
+export const fluidClearFragment = `
 uniform float uSigned;
 void main() { gl_FragColor = vec4(vec3(uSigned * (128.0 / 255.0)), 1.0); }
 `
 
-export const fluidAdvectionFragment = /* glsl */ `
+export const fluidAdvectionFragment = `
 varying vec2 vUv;
 uniform sampler2D uVelocity;
 uniform sampler2D uSource;
@@ -53,7 +53,7 @@ void main() {
 }
 `
 
-export const fluidForceFragment = /* glsl */ `
+export const fluidForceFragment = `
 varying vec2 vUv;
 uniform sampler2D uSource;
 uniform vec2 uPointer;
@@ -77,7 +77,7 @@ void main() {
 }
 `
 
-export const fluidDivergenceFragment = /* glsl */ `
+export const fluidDivergenceFragment = `
 varying vec2 vUv;
 uniform sampler2D uVelocity;
 uniform vec2 uTexel;
@@ -96,7 +96,7 @@ void main() {
 }
 `
 
-export const fluidPressureFragment = /* glsl */ `
+export const fluidPressureFragment = `
 varying vec2 vUv;
 uniform sampler2D uPressure;
 uniform sampler2D uDivergence;
@@ -112,7 +112,7 @@ void main() {
 }
 `
 
-export const fluidGradientFragment = /* glsl */ `
+export const fluidGradientFragment = `
 varying vec2 vUv;
 uniform sampler2D uVelocity;
 uniform sampler2D uPressure;
@@ -129,7 +129,7 @@ void main() {
 }
 `
 
-export const portraitCompositeFragment = /* glsl */ `
+export const portraitCompositeFragment = `
 varying vec2 vUv;
 uniform sampler2D uFront;
 uniform sampler2D uBass;

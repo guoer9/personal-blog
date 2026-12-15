@@ -53,7 +53,7 @@ describe('ScrollReveal shared scroll lifecycle', () => {
     const wrapper = harness.mountReveal()
     try {
       expect(readReveal(wrapper.element)).toEqual({ opacity: 0, rise: 28 })
-      harness.publish(310) // Layout top 790: halfway through the 960..620 reveal interval.
+      harness.publish(310)
       expect(readReveal(wrapper.element)).toEqual({ opacity: 0.5, rise: 14 })
       const middle = readReveal(wrapper.element)
       harness.publish(310)
@@ -83,9 +83,6 @@ describe('ScrollReveal shared scroll lifecycle', () => {
     const subscribed: ReturnType<typeof vi.fn>[] = []
     const subscribe = harness.bus.subscribe.bind(harness.bus)
     vi.spyOn(harness.bus, 'subscribe').mockImplementation(listener => {
-      // Wrap callbacks, but retain the real bus and its unsubscribe operation.
-      // Checking the detached element alone would miss a leaked listener whose
-      // root ref is null and therefore silently returns on every later frame.
       const callback = vi.fn(listener)
       subscribed.push(callback)
       return subscribe(callback)

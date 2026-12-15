@@ -49,7 +49,7 @@ async function load() {
     try {
       const others = await getWorks({ category: response.data.category }, current.signal)
       if (!current.signal.aborted) related.value = others.data.items.filter((item) => item.slug !== response.data.slug).slice(0, 2)
-    } catch { /* The main work remains usable if related items fail. */ }
+    } catch { }
   } catch (error: any) {
     if (!current.signal.aborted) {
       failed.value = error.response?.status !== 404

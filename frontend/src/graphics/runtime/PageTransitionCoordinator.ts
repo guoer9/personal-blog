@@ -144,10 +144,10 @@ export class PageTransitionCoordinator {
     this.currentIdentity = null
     this.preloaded = null
     this.leavingCurrent = false
-    try { current?.leave(this.context, undefined) } catch { /* best effort after a scene failure */ }
-    try { current?.dispose() } catch { /* best effort after a scene failure */ }
+    try { current?.leave(this.context, undefined) } catch { }
+    try { current?.dispose() } catch { }
     if (preloaded && preloaded !== current) {
-      try { preloaded.dispose() } catch { /* best effort after a scene failure */ }
+      try { preloaded.dispose() } catch { }
     }
   }
 

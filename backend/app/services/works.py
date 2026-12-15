@@ -10,7 +10,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app.core.config import settings
 from app.models.work import Work, WorkAsset
-from app.schemas.work import AdminWork, PublicWork, WorkDraft
+from app.schemas.work import PublicWork
 
 ROLES = ("cover", "video", "audio")
 

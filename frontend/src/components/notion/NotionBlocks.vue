@@ -85,7 +85,6 @@ hr { border: 0; border-top: 1px solid var(--notion-border, #d9d7d0); margin: 20p
 .notion-table table { min-width: 100%; } }
 .notion-heading > summary > :is(h1,h2,h3) { display: inline; margin: 0; }
 .notion-heading.notion-toggle { margin: 1.7em 0 .35em; }
-/* Match NotionRichText; the inherited variable carries text color through recursive roots. */
 .notion-blocks .color-gray { --notion-block-color: var(--notion-gray, #67645e); color: var(--notion-block-color); }
 .notion-blocks .color-brown { --notion-block-color: var(--notion-brown, #85543c); color: var(--notion-block-color); }
 .notion-blocks .color-orange { --notion-block-color: var(--notion-orange, #9e4c15); color: var(--notion-block-color); }

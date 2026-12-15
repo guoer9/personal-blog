@@ -50,7 +50,6 @@ describe('shared liquid scene controller', () => {
     controller.resize(1200, 800, 1)
     try {
       for (const progress of [0, 0.5, 1, 0.5, 0]) {
-        // A stale caller must not resize, relocate or turn off pointer parallax.
         const staleInput = { ...input, heroProgress: progress, sphereTransition: { progress, x: 0.8, y: 0.2, diameter: 0.2 } }
         controller.setInput(staleInput)
         baseline.setInput(input)

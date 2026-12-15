@@ -8,7 +8,6 @@ import AxeBuilder from '../../frontend/node_modules/@axe-core/playwright/dist/in
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const origin = process.env.LOCAL_FRONTEND_URL || 'http://127.0.0.1:5173'
 if (!['localhost', '127.0.0.1'].includes(new URL(origin).hostname)) throw new Error('Local verification only')
-// Explicit scope is required; discovering the workspace never approves importing it.
 const connection = process.env.NOTION_ACCEPTANCE_CONNECTION
 const targetUrl = process.env.NOTION_ACCEPTANCE_URL
 if (!connection || !targetUrl) throw new Error('Set NOTION_ACCEPTANCE_CONNECTION and NOTION_ACCEPTANCE_URL to an explicitly approved source')
@@ -75,7 +74,6 @@ try {
   const sources = await page.locator('.sources > li').count()
   assert(sources > 0)
   const syncResponse = page.waitForResponse(response => /\/admin\/notion\/sources\/\d+\/sync$/.test(response.url()), { timeout: 600000 })
-  // Choose the imported source by its inspected title, even when other local sources exist.
   const selectedSource = page.locator('.sources > li').filter({ has: page.getByRole('heading', { name: preview.title, exact: true }) })
   assert.equal(await selectedSource.count(), 1)
   await selectedSource.getByRole('button', { name: '同步此来源', exact: true }).click()
@@ -149,7 +147,6 @@ try {
 } catch (error) {
   report.passed = false
   report.failure = String(error.message || error)
-  // Do not capture credentials or login page contents on failure.
   if (!page.url().includes('/login')) await page.screenshot({ path: resolve(output, 'failure.png'), fullPage: true }).catch(() => {})
   process.exitCode = 1
 } finally {

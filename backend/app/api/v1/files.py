@@ -5,7 +5,7 @@ from fastapi.responses import FileResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import get_db
-from app.schemas.file import FileUploadResponse, FileResponse as FileResponseSchema, FilePaginatedResponse
+from app.schemas.file import FileUploadResponse, FilePaginatedResponse
 from app.crud.file import (
     save_upload_file, get_file_by_filename, get_file_by_id,
     get_files, delete_file
@@ -42,10 +42,7 @@ ALLOWED_MIME_TYPES = {
 
 def validate_file(file: UploadFile) -> None:
     """验证上传的文件"""
-    # 检查文件大小
-    # 注意：实际文件大小检查需要在读取内容后进行
     
-    # 检查文件扩展名
     if not file.filename:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -73,10 +70,8 @@ async def upload_file(
     current_user: User = Depends(get_current_user_required)
 ):
     """上传文件"""
-    # 验证文件
     validate_file(file)
     
-    # 保存文件
     file_record = await save_upload_file(db, file, current_user.id)
     
     return FileUploadResponse(

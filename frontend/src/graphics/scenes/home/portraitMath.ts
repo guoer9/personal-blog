@@ -58,12 +58,6 @@ export function portraitRenderBounds(bounds: PortraitBounds, viewportWidth: numb
   }
 }
 
-export function heroScrollProgress(scrollY: number, trackTop: number, trackHeight: number, viewportHeight: number): number {
-  if (![scrollY, trackTop, trackHeight, viewportHeight].every(Number.isFinite)) return 0
-  const travel = Math.max(1, trackHeight - viewportHeight)
-  return Math.max(0, Math.min(1, (scrollY - trackTop) / travel))
-}
-
 export function portraitBackdropOpacity(bounds: PortraitBounds): number {
   if (!Number.isFinite(bounds.top) || !Number.isFinite(bounds.height) || bounds.height <= 0) return 0
   const progress = Math.max(0, Math.min(1, (bounds.top + bounds.height) / (bounds.height * 0.5)))

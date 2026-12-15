@@ -60,7 +60,6 @@ describe('Notion block colors and heading children', () => {
   let wrapper: ReturnType<typeof mount> | undefined
   const styles = document.createElement('style')
   beforeAll(() => {
-    // Compile actual scoped CSS so assertions catch inheritance and specificity bugs.
     const components = [[blockSource, NotionBlocks, 'NotionBlocks.vue'], [richTextSource, NotionRichText, 'NotionRichText.vue']] as const
     styles.textContent = components.map(([source, component, filename]) => compileStyle({
       source: parse(source).descriptor.styles[0]!.content,

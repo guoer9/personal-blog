@@ -29,22 +29,18 @@ export interface UserInfo {
   created_at: string
 }
 
-// 登录
 export function login(data: LoginData) {
   return request.post<TokenResponse>('/auth/login/json', data)
 }
 
-// 注册
 export function register(data: RegisterData) {
   return request.post<UserInfo>('/auth/register', data)
 }
 
-// 刷新 Token
 export function refreshToken(refresh_token: string) {
   return request.post<TokenResponse>('/auth/refresh', { refresh_token })
 }
 
-// 获取当前用户信息
 export function getCurrentUser() {
   return request.get<UserInfo>('/auth/me')
 }

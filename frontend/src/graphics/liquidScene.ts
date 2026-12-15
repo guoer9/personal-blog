@@ -313,7 +313,7 @@ export function createLiquidScene(
   })
   const lowFieldBlurMaterial = new ShaderMaterial({
     vertexShader: glassCompositeVertexShader,
-    fragmentShader: /* glsl */ `
+    fragmentShader: `
       varying vec2 vUv;
       uniform sampler2D uTexture;
       uniform vec2 uDelta;
@@ -338,13 +338,13 @@ export function createLiquidScene(
   })
   const paintClearMaterial = new ShaderMaterial({
     vertexShader: glassCompositeVertexShader,
-    fragmentShader: /* glsl */ `
+    fragmentShader: `
       void main() { gl_FragColor = vec4(0.5, 0.5, 0.0, 0.0); }
     `,
   })
   const blurMaterial = new ShaderMaterial({
     vertexShader: glassCompositeVertexShader,
-    fragmentShader: /* glsl */ `
+    fragmentShader: `
       varying vec2 vUv;
       uniform sampler2D uTexture;
       uniform vec2 uTexelSize;
@@ -362,7 +362,7 @@ export function createLiquidScene(
   })
   const copyMaterial = new ShaderMaterial({
     vertexShader: glassCompositeVertexShader,
-    fragmentShader: /* glsl */ `
+    fragmentShader: `
       varying vec2 vUv;
       uniform sampler2D uTexture;
       void main() { gl_FragColor = texture2D(uTexture, vUv); }
@@ -441,7 +441,6 @@ export function createLiquidScene(
     const depth = (worldSphere.center.z - raycaster.ray.origin.z) / raycaster.ray.direction.z
     raycaster.ray.at(depth, surfacePoint).sub(worldSphere.center)
     surfacePoint.z = 0
-    // Keep the fallback on the visible hemisphere so off-sphere taps remain legible.
     surfacePoint.setLength(worldSphere.radius * 0.84)
     surfacePoint.z = Math.sqrt(Math.max(0, worldSphere.radius ** 2 - surfacePoint.lengthSq()))
     surfacePoint.add(worldSphere.center)
@@ -617,7 +616,6 @@ export function createLiquidScene(
     const targetDepth = pressActive
       ? PRESS_DEPTH_MAX * (0.3 + 0.7 * clamp((seconds - (pressStartedAt ?? seconds)) / PRESS_GROW_SECONDS, 0, 1))
       : 0
-    // Small integration steps keep the underdamped release stable on slower devices.
     const steps = Math.max(1, Math.ceil(delta * 120))
     const step = delta / steps
     for (let index = 0; index < steps; index += 1) {
@@ -758,7 +756,6 @@ export function createLiquidScene(
       current.pointerPixelY = damp(current.pointerPixelY ?? 0, target.pointerPixelY ?? 0, 5.5, delta)
       current.pointerVelocity.x = damp(current.pointerVelocity.x, target.pointerVelocity.x, 8, delta)
       current.pointerVelocity.y = damp(current.pointerVelocity.y, target.pointerVelocity.y, 8, delta)
-      // Exact critically damped integration preserves velocity across abrupt scroll reversals.
       const scrollOffset = current.scroll - target.scroll
       const scrollStep = (scrollVelocity + 7 * scrollOffset) * delta
       const scrollDecay = Math.exp(-7 * delta)
@@ -777,7 +774,6 @@ export function createLiquidScene(
       const viewportScale = Math.min(1, camera.aspect)
       const moodScale = 1 + (mood.scale - 1) * 0.12
       const scale = (0.58 + Math.sin(seconds * 0.55) * 0.008 + current.scroll * 0.04) * moodScale * viewportScale
-      // Integrate the changing speed so scroll never rewrites the accumulated phase.
       floatPhase = (floatPhase + delta * 0.45 * (0.4 + mood.rotationSpeed)) % (Math.PI * 2)
       const offsetY = Math.sin(floatPhase) * 0.04
 

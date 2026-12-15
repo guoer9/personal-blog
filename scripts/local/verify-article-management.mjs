@@ -1,4 +1,3 @@
-/** Real local browser acceptance: existing Notion content plus a disposable manual article. */
 import assert from 'node:assert/strict'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
@@ -161,7 +160,6 @@ try {
   await page.screenshot({ path: resolve(output, 'failure.png'), fullPage: false }).catch(() => {})
   process.exitCode = 1
 } finally {
-  // Remove only records created by this run; existing articles and comments are retained.
   if (headers) {
     for (const id of ownCommentIds) {
       const response = await context.request.delete(url('/api/v1/comments/' + id), { headers })

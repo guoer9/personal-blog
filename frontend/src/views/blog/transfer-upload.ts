@@ -26,7 +26,6 @@ export async function fingerprintFile(file: File): Promise<string> {
   if (!globalThis.crypto?.subtle) throw new Error('文件校验需要 HTTPS 或 localhost 连接。')
   const length = Math.min(file.size, 65536)
   const offsets = [...new Set([0, Math.floor((file.size - length) / 2), file.size - length])]
-  // Match Python json.dumps(..., separators=(',', ':')) used by the API helper.
   const serialized = JSON.stringify([file.name, file.size, file.lastModified, offsets])
     .replace(/[\u007f-\uffff]/g, character => `\\u${character.charCodeAt(0).toString(16).padStart(4, '0')}`)
   const metadata = new TextEncoder().encode(serialized)
@@ -42,14 +41,14 @@ export async function fingerprintFile(file: File): Promise<string> {
 export function createTransferUploader(options: { api?: UploadApi; storage?: UploadStorage } = {}) {
   const api = options.api ?? transfers
   let storage = options.storage
-  try { storage ??= globalThis.localStorage } catch { /* Starting reports unavailable storage inline. */ }
+  try { storage ??= globalThis.localStorage } catch { }
   let saved: SavedTransfer | null = null
   try {
     const value = JSON.parse(storage?.getItem(TRANSFER_UPLOAD_KEY) ?? 'null')
     if (value && ['upload_id', 'upload_token', 'code', 'filename'].every(key => typeof value[key] === 'string' && value[key].length > 0)
       && /^sha256:[a-f0-9]{64}$/.test(value.fingerprint) && Number.isSafeInteger(value.size) && value.size > 0 && value.size <= MAX_TRANSFER_BYTES
       && validChunk(value.chunk_bytes) && validDate(value.expires_at)) saved = value
-  } catch { /* Malformed browser state cannot prevent a new upload. */ }
+  } catch { }
   const state = reactive({
     phase: (saved ? 'paused' : 'idle') as Phase,
     saved,
@@ -155,7 +154,6 @@ export function createTransferUploader(options: { api?: UploadApi; storage?: Upl
         try { storage.setItem(TRANSFER_UPLOAD_KEY, 'null'); storage.removeItem(TRANSFER_UPLOAD_KEY) }
         catch { throw new Error('无法保存续传信息，请允许浏览器使用本地存储。') }
         const { data } = await api.createTransferUpload({ filename: file.name, size: file.size, fingerprint }, signal)
-        // Keep credentials before honoring a pause that arrived with the response.
         if (!data.upload_id || !data.upload_token || !data.code || !validChunk(data.chunk_bytes) || !validDate(data.expires_at)) throw new Error('服务返回的上传信息无效，请稍后重试。')
         state.saved = { ...data, filename: file.name, size: file.size, fingerprint }
         state.name = file.name

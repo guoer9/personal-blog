@@ -42,10 +42,6 @@ export function showWarning(message: string): Promise<void> {
   return showMessage('warning', message)
 }
 
-export function showInfo(message: string): Promise<void> {
-  return showMessage('info', message)
-}
-
 export function showError(message: string): Promise<void> {
   return showMessage('error', message)
 }

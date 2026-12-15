@@ -18,10 +18,7 @@ class NotionSource(Base):
     id = Column(Integer, primary_key=True, autoincrement=True)
     connection_id = Column(String(64), nullable=False, default="legacy-unconfigured", index=True)
     database_id = Column(String(36), nullable=False, unique=True, index=True)
-    # Compatibility name: database_id identifies the root page for page sources.
     source_type = Column(String(12), nullable=False, default="database", server_default="database")
-    # Kept as a compatibility pointer for rows created by the single-source
-    # prototype. New code uses all IDs in data_source_ids.
     data_source_id = Column(String(36), nullable=True, index=True)
     data_source_ids = Column(JSON, nullable=False, default=list, server_default=text("'[]'"))
     title = Column(String(200), nullable=False)

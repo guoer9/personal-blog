@@ -4,7 +4,6 @@ from pydantic import BaseModel, ConfigDict
 from app.schemas.user import UserBrief
 
 
-# 文件响应
 class FileResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -17,7 +16,6 @@ class FileResponse(BaseModel):
     uploader: Optional[UserBrief] = None
     created_at: datetime
     
-# 文件上传响应
 class FileUploadResponse(BaseModel):
     id: int
     filename: str
@@ -27,7 +25,6 @@ class FileUploadResponse(BaseModel):
     mime_type: Optional[str] = None
 
 
-# 文件列表响应
 class FilePaginatedResponse(BaseModel):
     items: List[FileResponse]
     total: int

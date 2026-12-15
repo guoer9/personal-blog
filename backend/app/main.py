@@ -21,7 +21,6 @@ os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
 async def lifespan(app: FastAPI):
     """应用生命周期管理"""
     settings.validate_storage_paths()
-    # 确保上传目录存在
     os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
     access_logger = logging.getLogger("uvicorn.access")
     access_filter = TransferAccessLogFilter()
@@ -45,7 +44,6 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# 配置 CORS
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins_list,
@@ -54,10 +52,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# 挂载静态文件目录（用于文件下载）
 app.mount("/uploads", StaticFiles(directory=settings.UPLOAD_DIR), name="uploads")
 
-# 注册路由
 app.include_router(auth.router, prefix=f"{settings.API_V1_PREFIX}/auth", tags=["认证"])
 app.include_router(posts.router, prefix=f"{settings.API_V1_PREFIX}/posts", tags=["文章"])
 app.include_router(comments.router, prefix=f"{settings.API_V1_PREFIX}/comments", tags=["评论"])

@@ -62,10 +62,8 @@ async def get_posts(
         query = query.join(Post.tags).where(Tag.slug == tag_slug)
         count_query = count_query.join(Post.tags).where(Tag.slug == tag_slug)
     
-    # 排序：最新的在前
     query = query.order_by(Post.created_at.desc())
     
-    # 分页
     offset = (page - 1) * page_size
     query = query.offset(offset).limit(page_size)
     
@@ -99,7 +97,6 @@ async def create_post(
         author_id=author_id,
     )
     
-    # 添加标签
     if post_in.tag_ids:
         result = await db.execute(
             select(Tag).where(Tag.id.in_(post_in.tag_ids))
@@ -119,11 +116,9 @@ async def update_post(
     """更新文章"""
     update_data = post_in.model_dump(exclude_unset=True, exclude={"tag_ids"})
     
-    # Slugs are permanent public permalinks; changing a title must not break links.
     for field, value in update_data.items():
         setattr(post, field, value)
     
-    # 更新标签
     if post_in.tag_ids is not None:
         result = await db.execute(
             select(Tag).where(Tag.id.in_(post_in.tag_ids))

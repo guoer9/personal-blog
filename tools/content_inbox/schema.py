@@ -36,7 +36,6 @@ def read_draft(path: Path) -> Draft:
     if end is None:
         raise ValueError(f"{path}:1 front matter 未闭合")
 
-    # Keep the opening line in the parser input so YAML marks match the file.
     front_matter = "\n" + "".join(lines[1:end])
     try:
         fields = yaml.load(front_matter, Loader=DraftLoader)

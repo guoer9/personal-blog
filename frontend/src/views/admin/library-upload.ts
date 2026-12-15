@@ -39,12 +39,12 @@ export function createLibraryUploader(options: {
 } = {}) {
   const api = options.api ?? library
   let storage: UploadStorage | undefined = options.storage
-  try { storage ??= globalThis.localStorage } catch { /* Report storage access failure when starting. */ }
+  try { storage ??= globalThis.localStorage } catch { }
   let saved: SavedUpload | null = null
   try {
     const value = JSON.parse(storage?.getItem(LIBRARY_UPLOAD_KEY) ?? 'null')
     if (typeof value?.id === 'string' && /^sha256:[a-f0-9]{64}$/.test(value.fingerprint)) saved = { id: value.id, fingerprint: value.fingerprint }
-  } catch { /* A malformed local record must not crash the file browser. */ }
+  } catch { }
   const state = reactive({
     phase: saved ? 'paused' : 'idle',
     saved,
@@ -75,7 +75,6 @@ export function createLibraryUploader(options: {
         session = (await api.getUploadSession(state.saved.id, signal)).data
         if (session.id !== state.saved.id) throw new Error('服务器返回的上传会话不匹配')
       } else {
-        // Check that storage is writable before creating a remote session.
         storage.setItem(LIBRARY_UPLOAD_KEY, 'null')
         storage.removeItem(LIBRARY_UPLOAD_KEY)
         session = (await api.createUploadSession({ name: file.name, size: file.size, mime_type: file.type || null, parent_id: parentId }, signal)).data
@@ -167,7 +166,7 @@ export function createLibraryUploader(options: {
             state.phase = 'completed'
             options.onComplete?.(result)
             return
-          } catch { /* Only a confirmed completion may release the saved session. */ }
+          } catch { }
         }
         state.phase = 'error'
         state.error = library.libraryErrorMessage(error, '取消失败，续传会话已保留，请重试取消')

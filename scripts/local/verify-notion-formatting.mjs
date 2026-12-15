@@ -1,4 +1,3 @@
-/** Controlled anonymous formatting acceptance. No authentication, environment files, or real imports. */
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -73,7 +72,6 @@ const fixture = {
 }
 const { blocks: _blocks, content: _content, ...summary } = fixture
 
-// A generated PNG keeps the media fixture entirely offline and independently decodable.
 function png(width, height, variant) {
   const crc = buffer => {
     let value = 0xffffffff
@@ -128,14 +126,10 @@ async function overflow(page) {
   assert(dimensions.document <= dimensions.viewport && dimensions.body <= dimensions.viewport, JSON.stringify(dimensions))
   return dimensions
 }
-// Retain rendered measurements for human review; never disable an axe rule or
-// turn an inconclusive result into an automated axe pass.
 async function contrastEvidence(page, target) {
   if (target.length !== 1 || typeof target[0] !== 'string') return { reviewed: false, reason: 'Unsupported target shape' }
   const locator = page.locator(target[0])
   const isCode = await locator.evaluate(element => element.matches('.notion-code pre code'))
-  // Bring the scrollport into view, rather than centering a very wide inline
-  // code box and thereby hiding its first glyph during hit testing.
   await (isCode ? locator.locator('..') : locator).scrollIntoViewIfNeeded()
   if (isCode) await locator.evaluate(element => { element.parentElement.scrollLeft = 0 })
   await settle(page)
@@ -283,8 +277,6 @@ async function formatting(page, profile, viewport) {
     assert.equal(await style(code.locator('..'), 'white-space'), 'pre')
     assert(['auto', 'scroll'].includes(await style(code.locator('..'), 'overflow-x')))
     assert((await code.locator('..').boundingBox()).width <= viewport.width)
-    // Assert product-provided semantics and exercise native Tab/ArrowRight;
-    // never add tabindex or change the tested DOM to make accessibility pass.
     const pre = code.locator('..')
     assert.equal(await pre.getAttribute('tabindex'), '0')
     assert.equal(await pre.getAttribute('role'), 'region')
@@ -371,7 +363,6 @@ try {
     { name: 'desktop', viewport: { width: 1440, height: 1000 } },
     { name: 'mobile', viewport: { width: 390, height: 844 } },
   ]) {
-    // Separate contexts avoid resizing an already composited page and start anonymous.
     const context = await browser.newContext({ viewport: profile.viewport, deviceScaleFactor: 1, reducedMotion: 'reduce', serviceWorkers: 'block' })
     const page = await context.newPage()
     page.setDefaultTimeout(7000)

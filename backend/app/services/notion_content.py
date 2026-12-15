@@ -4,7 +4,6 @@ import asyncio
 import hashlib
 import os
 from pathlib import Path
-import re
 import tempfile
 from typing import Any
 from urllib.parse import urlparse
@@ -128,7 +127,6 @@ class NotionContentReader:
         directory = media_directory(page_id, self.storage_root)
         temporary: Path | None = None
         try:
-            # Separate client: never forward the Notion API Authorization header.
             async with httpx.AsyncClient(timeout=30, follow_redirects=False, transport=self.media_transport) as client:
                 async with client.stream('GET', url) as response:
                     if response.status_code != 200: raise NotionContentError('Notion 图片读取失败')

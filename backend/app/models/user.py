@@ -17,7 +17,6 @@ class User(Base):
     bio = Column(String(500), nullable=True)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc).replace(tzinfo=None))
     
-    # 关系
     posts = relationship("Post", back_populates="author", lazy="selectin")
     comments = relationship("Comment", back_populates="user", lazy="selectin")
     files = relationship("File", back_populates="uploader", lazy="selectin")

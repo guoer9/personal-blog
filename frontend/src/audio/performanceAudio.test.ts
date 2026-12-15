@@ -14,7 +14,6 @@ const deferred = () => {
   return { promise, resolve, reject }
 }
 
-// Browser media and Web Audio are the external boundary; the controller is real.
 class Media extends EventTarget {
   static instances: Media[] = []
   static playFailure: unknown = null
@@ -240,7 +239,6 @@ describe('shared performance audio', () => {
     const features = controller.features
     await controller.toggle(first)
     const context = Context.instances[0]!
-    // 48 kHz / 2048 = 23.4375 Hz per bin: 1..10 are bass, 11..85 mid, 86..511 treble.
     context.bins.fill(255, 1, 11)
     for (let time = 0; time < 1000; time += 16) controller.tick(time)
     expect(features.bass).toBeGreaterThan(0.95)

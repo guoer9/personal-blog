@@ -29,8 +29,6 @@ onMounted(() => {
     unsubscribe = pageScroll.subscribe(update)
     pageScroll.invalidate()
     if (typeof ResizeObserver === 'function') {
-      // Local content changes also invalidate the shared frame. Upstream shifts
-      // are reported by the page's layout observer, not a second animation loop.
       resizeObserver = new ResizeObserver(() => pageScroll.invalidate())
       resizeObserver.observe(root.value)
     }

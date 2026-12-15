@@ -207,19 +207,16 @@ router.afterEach((to, from, failure) => {
   document.documentElement.classList.toggle('dark', isAdminRoute)
 })
 
-// 路由守卫
 router.beforeEach(async (to, _from, next) => {
   await installElementPlusForRoute(to.path)
   const userStore = useUserStore()
   
-  // 如果需要认证
   if (to.meta.requiresAuth) {
     const loginRoute = to.meta.requiresAdmin ? 'AdminLogin' : 'Login'
     if (!userStore.isLoggedIn) {
       return next({ name: loginRoute, query: { redirect: to.fullPath } })
     }
     
-    // 等待用户信息加载
     if (!userStore.userInfo) {
       await userStore.fetchUserInfo()
     }
@@ -228,7 +225,6 @@ router.beforeEach(async (to, _from, next) => {
       return next({ name: loginRoute, query: { redirect: to.fullPath } })
     }
     
-    // 如果需要管理员权限
     if (to.meta.requiresAdmin && !userStore.isAdmin) {
       return next({ name: 'Home' })
     }

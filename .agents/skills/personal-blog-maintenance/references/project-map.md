@@ -31,5 +31,5 @@
 
 - 当前工作流以 `docs/README.md`、`docs/development-context.md`、`docs/release-readiness.md`、`scripts/local/README.md` 和 `deploy/README.md` 为准。
 - `docs/research/` 是带日期的证据。只读与当前任务相关的记录，并在当前检出中复核命令和行为。
-- 跨模块功能按文档流程在 `docs/superpowers/` 写简短计划。完成的重要验收在 `docs/research/` 留记录，包含日期、环境、命令、限制和未决项。完成的计划按现行流程归档到 `docs/archive/superpowers/`。
+- 跨模块功能按文档流程在 `docs/superpowers/` 写简短计划。完成的重要验收在 `docs/research/` 留记录，包含日期、环境、命令、限制和未决项。
 - 主要功能入口、测试位置或运维流程移动时，同步更新本地图和文档入口。新记录链接历史证据，避免复制整段背景。

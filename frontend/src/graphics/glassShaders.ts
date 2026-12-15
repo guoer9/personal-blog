@@ -1,4 +1,4 @@
-export const velocityAdvectVertexShader = /* glsl */ `
+export const velocityAdvectVertexShader = `
   varying vec2 vUv;
   void main() {
     vUv = uv;
@@ -6,7 +6,7 @@ export const velocityAdvectVertexShader = /* glsl */ `
   }
 `
 
-export const velocityAdvectFragmentShader = /* glsl */ `
+export const velocityAdvectFragmentShader = `
   varying vec2 vUv;
   uniform sampler2D uPrevPaint;
   uniform sampler2D uLowPaint;
@@ -61,7 +61,7 @@ export const velocityAdvectFragmentShader = /* glsl */ `
   }
 `
 
-export const velocitySplatFragmentShader = /* glsl */ `
+export const velocitySplatFragmentShader = `
   varying vec2 vUv;
   uniform sampler2D uPrevPaint;
   uniform vec2 uPointer;
@@ -89,7 +89,7 @@ export const velocitySplatFragmentShader = /* glsl */ `
   }
 `
 
-export const glassCompositeVertexShader = /* glsl */ `
+export const glassCompositeVertexShader = `
   varying vec2 vUv;
   void main() {
     vUv = uv;
@@ -97,7 +97,7 @@ export const glassCompositeVertexShader = /* glsl */ `
   }
 `
 
-export const glassCompositeFragmentShader = /* glsl */ `
+export const glassCompositeFragmentShader = `
   varying vec2 vUv;
   uniform sampler2D uTexture;
   uniform sampler2D uVelocityTexture;
@@ -128,7 +128,7 @@ export const glassCompositeFragmentShader = /* glsl */ `
   }
 `
 
-export const glassBlobVertexShader = /* glsl */ `
+export const glassBlobVertexShader = `
   varying vec3 vWorldPosition;
   varying vec3 vWorldNormal;
   varying vec3 vViewPosition;
@@ -142,7 +142,7 @@ export const glassBlobVertexShader = /* glsl */ `
   }
 `
 
-export const glassBlobFragmentShader = /* glsl */ `
+export const glassBlobFragmentShader = `
   varying vec3 vWorldPosition;
   varying vec3 vWorldNormal;
   varying vec3 vViewPosition;
@@ -177,7 +177,7 @@ export const glassBlobFragmentShader = /* glsl */ `
   }
 `
 
-export const glassFacetVertexShader = /* glsl */ `
+export const glassFacetVertexShader = `
   varying vec3 vViewPosition;
   varying vec2 vScreenUv;
   void main() {
@@ -189,7 +189,7 @@ export const glassFacetVertexShader = /* glsl */ `
   }
 `
 
-export const glassFacetFragmentShader = /* glsl */ `
+export const glassFacetFragmentShader = `
   varying vec3 vViewPosition;
   varying vec2 vScreenUv;
   uniform sampler2D uSceneTexture;

@@ -113,7 +113,7 @@ export function createPortraitEffect(context: SceneContext): PortraitEffectContr
     material.onBeforeCompile = (shader) => {
       shader.uniforms.uBakedShadow = { value: maps.shadow }
       shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uBakedShadow;')
-      shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', /* glsl */ `
+      shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
         #include <map_fragment>
         #ifdef USE_MAP
           diffuseColor.rgb *= mix(vec3(1.0), texture2D(uBakedShadow, vMapUv).rgb, 0.48);
@@ -228,14 +228,10 @@ export function createPortraitEffect(context: SceneContext): PortraitEffectContr
       canvas.dataset.portraitBounds = JSON.stringify(bounds)
       canvas.dataset.portraitProgress = exitProgress.toFixed(4)
       const handoff = portraitScrollEase((exitProgress - 0.52) / 0.44)
-      // Fully transparent composition needs no fluid, photo or composite passes.
-      // Keep targets/history alive so reverse scrolling can resume immediately.
       if (handoff >= 1) {
         previousPointer = null
         return
       }
-      // Allocate from the viewport, never from continuously contracting bounds.
-      // This preserves fluid history and GPU targets throughout scroll.
       applySize(viewport)
       const framing = portraitFraming(viewport.width, exitProgress)
       const point = pointerEnabled && framing.pointerStrength > 0 ? portraitPointer(bounds, visual.pointerPixelX, visual.pointerPixelY) : null

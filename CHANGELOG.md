@@ -74,5 +74,3 @@
 ## v1.2 · 历史基线
 
 建立个人站点视觉与 Three.js 动效、动态效果降级、公共文章展示和私密后台；完善公共入口包体积控制、请求错误保留与后台懒加载。
-
-历史验收：[v1.2 发布验收](docs/archive/research/23-v1.2-release-acceptance.md)、[v1.2 复核闭环](docs/archive/research/24-v1.2-review-closure.md)。

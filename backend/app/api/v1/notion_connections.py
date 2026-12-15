@@ -50,7 +50,6 @@ router = APIRouter(prefix="/admin/notion", dependencies=[Depends(get_current_adm
 
 
 def get_credential_store() -> NotionCredentialStore:
-    # Reuse the exact catalog used by GET /connections and source imports.
     return notion_library_service.credentials
 
 
@@ -90,7 +89,6 @@ async def create_connection(
             async with NotionLibraryClient(credential) as client:
                 await client.request("GET", "/users/me")
     except NotionLibraryError as error:
-        # Map only known safe categories; never forward an upstream body/exception.
         if str(error) == "Notion 授权失败或尚未授予只读访问权限":
             raise HTTPException(400, "Notion 密钥无效或没有访问权限") from None
         raise HTTPException(502, "无法验证 Notion 连接，请稍后重试") from None

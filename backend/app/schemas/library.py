@@ -28,7 +28,6 @@ class FolderCreate(NamedInput):
 
 
 class EntryUpdate(NamedInput):
-    # Omitted name is permitted; an explicit null still fails the string validator.
     name: str = Field(default="", min_length=1, max_length=255)
     parent_id: UUID | None = None
 

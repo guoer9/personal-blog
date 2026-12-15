@@ -41,7 +41,6 @@ async def register(
             detail="验证内容不正确",
         )
 
-    # 检查用户名或邮箱是否已存在
     existing_user = await get_user_by_username_or_email(
         db, user_in.username, user_in.email
     )

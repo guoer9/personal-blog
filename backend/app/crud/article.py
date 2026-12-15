@@ -25,7 +25,6 @@ async def get_article_by_slug(db: AsyncSession, slug: str) -> Post | NotionDocum
         document = await db.scalar(document_query.join(
             NotionPage, NotionDocument.notion_page_id == NotionPage.notion_page_id,
         ).where(NotionPage.post_id == post.id))
-        # A reused legacy slug alone is not proof this manual article migrated.
         return document if document is not None else post
     document = await db.scalar(document_query.where(NotionDocument.slug == slug))
     if document is None:
@@ -38,10 +37,6 @@ def public_document_conditions():
 
 
 def public_post_conditions():
-    # A migrated page's current visibility is authoritative, even if an old
-    # posts row was left published. Never resurrect its stale body in the index.
-    # Only the source-page mapping establishes identity. A legacy URL alone
-    # must not hide an unrelated post that already reused that slug.
     migrated = Post.id.in_(select(NotionPage.post_id).join(
         NotionDocument, NotionDocument.notion_page_id == NotionPage.notion_page_id,
     ))
@@ -55,8 +50,6 @@ async def get_public_feed_articles(
     post_updated = func.coalesce(Post.updated_at, Post.created_at)
     if db.get_bind().dialect.name == "postgresql":
         post_updated = func.timezone("UTC", post_updated)
-    # A pre-existing Post (even a draft) takes priority over an unrelated
-    # Notion document in get_article_by_slug. Export only resolvable canonicals.
     mapped_post = select(NotionPage.post_id).where(
         NotionPage.notion_page_id == NotionDocument.notion_page_id,
     ).correlate(NotionDocument).scalar_subquery()
@@ -82,13 +75,15 @@ async def get_public_feed_articles(
     return [dict(row) for row in (await db.execute(query)).mappings().all()]
 
 
+def notion_category_slug(name: str) -> str:
+    base = slugify(name, allow_unicode=True) or "topic"
+    return f"notion-{base}-{sha256(name.encode()).hexdigest()[:12]}"
+
+
 def category_slug(name: str, tag_slugs: dict[str, str]) -> str:
     if name in tag_slugs:
         return tag_slugs[name]
-    # Categories have no persistent Tag ID. A stable suffix avoids conflating
-    # distinct category names that slugify to the same value.
-    base = slugify(name, allow_unicode=True) or "topic"
-    candidate = f"notion-{base}-{sha256(name.encode()).hexdigest()[:12]}"
+    candidate = notion_category_slug(name)
     reserved = set(tag_slugs.values())
     while candidate in reserved:
         candidate = f"notion-{candidate}"
@@ -100,8 +95,6 @@ async def _tag_slugs(db: AsyncSession) -> dict[str, str]:
 
 
 async def _document_categories(db: AsyncSession):
-    # Read only small category metadata, never every Notion body/blocks. This
-    # keeps JSON category matching portable between PostgreSQL and SQLite.
     return (await db.execute(
         select(NotionDocument.id, NotionDocument.categories).where(*public_document_conditions())
     )).all()
@@ -136,10 +129,8 @@ async def get_public_articles(
         topic_names.update(name for _, names in categories for name in names or [])
         matching_names = {
             name for name in topic_names
-            if tag_slug in {category_slug(name, tag_slugs), category_slug(name, {})}
+            if tag_slug in {category_slug(name, tag_slugs), notion_category_slug(name)}
         }
-        # Keep a category's original deterministic URL valid if a matching
-        # real tag is later created, even after the last document is hidden.
         post_conditions.append(Post.tags.any(or_(Tag.slug == tag_slug, Tag.name.in_(matching_names))))
         document_conditions.append(NotionDocument.id.in_([
             document_id for document_id, names in categories
@@ -175,8 +166,6 @@ async def get_public_articles(
         ).offset((page - 1) * page_size).limit(page_size)
     )).all()
 
-    # Hydrate only the requested page, without loading bodies, block JSON or
-    # comments. An ID is unique only within its source, hence the composite key.
     rows = {}
     post_ids = [ref.id for ref in refs if ref.kind == "post"]
     if post_ids:

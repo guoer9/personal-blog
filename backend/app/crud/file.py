@@ -60,14 +60,11 @@ async def save_upload_file(
     uploader_id: Optional[int] = None
 ) -> File:
     """保存上传的文件"""
-    # 生成唯一文件名
     file_ext = os.path.splitext(upload_file.filename)[1].lower()
     unique_filename = f"{uuid.uuid4().hex}{file_ext}"
     
-    # 确保上传目录存在
     os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
     
-    # 文件路径
     file_path = os.path.join(settings.UPLOAD_DIR, unique_filename)
     
     bytes_written = 0
@@ -89,7 +86,6 @@ async def save_upload_file(
             os.remove(file_path)
         raise
     
-    # 创建数据库记录
     file_record = File(
         filename=unique_filename,
         original_name=upload_file.filename,
@@ -108,10 +104,8 @@ async def save_upload_file(
 
 async def delete_file(db: AsyncSession, file: File) -> None:
     """删除文件"""
-    # 删除物理文件
     if os.path.exists(file.file_path):
         os.remove(file.file_path)
     
-    # 删除数据库记录
     await db.delete(file)
     await db.flush()

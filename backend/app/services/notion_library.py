@@ -18,7 +18,6 @@ import httpx
 from sqlalchemy import select, update
 from sqlalchemy.orm import selectinload
 
-from app.core.notion_config import NotionSettings
 from app.crud.article_slug import allocate_article_slug, lock_article_slugs
 from app.models.notion import NotionPage
 from app.models.comment import Comment
@@ -28,7 +27,7 @@ from app.services.notion_credentials import (
     NotionCredentialError,
     NotionCredentialStore,
 )
-from app.services.notion_sync import NotionSyncError, NotionSyncService
+from app.services.notion_sync import NotionSyncError, parse_page_title
 from app.services.notion_content import NotionContentReader
 
 
@@ -286,12 +285,6 @@ class NotionLibraryService:
         self.transport = transport
         self.lock_path = lock_path
         self._local_lock = asyncio.Lock()
-        # Reuse only the pure page/title renderer. The legacy sync service is
-        # never asked to create its own Notion client or start a scheduler.
-        self._renderer = NotionSyncService(
-            config=NotionSettings(_env_file=None, NOTION_TOKEN=None, NOTION_DATA_SOURCE_ID=None),
-            transport=transport,
-        )
 
     def _credential(self, connection_id: str) -> NotionConnectionCredential:
         try:
@@ -668,7 +661,7 @@ class NotionLibraryService:
             raise NotionLibraryError("Notion 页面字段不完整")
         try:
             title = (
-                self._renderer._page_title(properties.get(schema.title_property))[:200].strip()
+                parse_page_title(properties.get(schema.title_property))[:200].strip()
                 or "无标题"
             )
             categories = self._extract_categories(properties, schema.category_properties)

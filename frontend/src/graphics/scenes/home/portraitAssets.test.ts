@@ -8,7 +8,6 @@ import { portraitAssets } from './portraitAssets'
 const publicRoot = fileURLToPath(new URL('../../../../public', import.meta.url))
 const mapNames = ['diffuse', 'alpha', 'depth', 'normal', 'roughness', 'shadow'] as const
 
-/** Decode the lossless PNG fixtures so blank maps cannot satisfy the asset contract. */
 function png(url: string) {
   const source = readFileSync(`${publicRoot}${url}`)
   expect(source.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))

@@ -54,6 +54,20 @@ class PageSnapshot:
     content: str
 
 
+def parse_page_title(value: Any) -> str:
+    if not isinstance(value, dict) or value.get("type") != "title":
+        raise NotionSyncError("A Notion page has an invalid title property")
+    if value.get("has_more") is True:
+        raise NotionSyncError("A Notion title property is incomplete")
+    rich_text = value.get("title")
+    if not isinstance(rich_text, list) or any(
+        not isinstance(item, dict) or not isinstance(item.get("plain_text"), str)
+        for item in rich_text
+    ):
+        raise NotionSyncError("A Notion title property is incomplete")
+    return "".join(item["plain_text"] for item in rich_text)
+
+
 class NotionClient:
     """Small version-pinned HTTP client; it never writes to Notion."""
 
@@ -64,9 +78,9 @@ class NotionClient:
         base_url: str = "https://api.notion.com/v1",
     ) -> None:
         self.config = config
-        if not config.is_ready:
+        if config.NOTION_TOKEN is None or not config.is_ready:
             raise NotionSyncError("Notion configuration is incomplete")
-        token = config.NOTION_TOKEN.get_secret_value()  # type: ignore[union-attr]
+        token = config.NOTION_TOKEN.get_secret_value()
         self._client = httpx.AsyncClient(
             base_url=base_url.rstrip("/"),
             headers={
@@ -157,10 +171,6 @@ class NotionClient:
             f"/pages/{quote(page_id, safe='-')}",
             allow_not_found=allow_not_found,
         )
-
-    async def get_page_property(self, page_id: str, property_id: str) -> dict[str, Any]:
-        path = f"/pages/{quote(page_id, safe='-')}/properties/{quote(property_id, safe='-')}"
-        return await self.request("GET", path)
 
     async def list_block_children(
         self, block_id: str, start_cursor: str | None = None
@@ -259,27 +269,13 @@ class NotionSyncService:
             raise NotionSyncError("A Notion page is missing the required checkbox property")
         if checkbox.get("checkbox") is not True:
             return None
-        title = self._page_title(properties.get(schema.title_property_name))
+        title = parse_page_title(properties.get(schema.title_property_name))
         if not title.strip():
             raise NotionSyncError("A checked Notion page has an empty title")
         if len(title.strip()) > 200:
             raise NotionSyncError("A Notion title exceeds the blog title limit")
         content = await self._page_markdown(client, page_id)
         return PageSnapshot(page_id, title.strip(), content)
-
-    @staticmethod
-    def _page_title(value: Any) -> str:
-        if not isinstance(value, dict) or value.get("type") != "title":
-            raise NotionSyncError("A Notion page has an invalid title property")
-        if value.get("has_more") is True:
-            raise NotionSyncError("A Notion title property is incomplete")
-        rich_text = value.get("title")
-        if not isinstance(rich_text, list) or any(
-            not isinstance(item, dict) or not isinstance(item.get("plain_text"), str)
-            for item in rich_text
-        ):
-            raise NotionSyncError("A Notion title property is incomplete")
-        return "".join(item["plain_text"] for item in rich_text)
 
     async def _page_markdown(self, client: NotionClient, page_id: str) -> str:
         budget = {"blocks": 0, "chars": 0}

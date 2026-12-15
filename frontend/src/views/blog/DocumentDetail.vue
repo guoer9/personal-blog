@@ -130,7 +130,6 @@ async function load() {
     controller?.abort()
     return
   }
-  // Canonical replacement reuses the loaded body and its single view increment.
   if (entry.value?.slug === slug) return
   controller?.abort()
   const current = new AbortController(); controller = current
@@ -198,7 +197,6 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .document-detail {
-  /* A shared reading palette for both Markdown and recursive Notion blocks. */
   --notion-text: #dfddd5;
   --notion-heading: #f2f0e9;
   --notion-muted: #aaa89f;
